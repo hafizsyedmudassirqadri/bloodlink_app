@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'dart:math' as math;
+
 
 import '../core/responsive.dart';
 import '../constants/app_colors.dart';
@@ -12,7 +12,7 @@ class DonationCycleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final double baseAngle = -math.pi * 0.12;
+   
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(

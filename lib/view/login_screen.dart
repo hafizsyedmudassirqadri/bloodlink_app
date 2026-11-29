@@ -77,7 +77,7 @@ class LoginScreen extends StatelessWidget {
                       onLogin: () {},
 
                       onSignUp: () {
-                        Get.off(() => SignupScreen());
+                        Get.to(() => SignupScreen());
                       },
                     ),
 

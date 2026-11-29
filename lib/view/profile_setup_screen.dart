@@ -1,4 +1,3 @@
-
 import 'package:bloodlink/constants/app_colors.dart';
 import 'package:bloodlink/core/responsive.dart';
 import 'package:bloodlink/view/blood_group_screen.dart';
@@ -12,8 +11,7 @@ import '../controllers/profile_setup_controller.dart';
 class ProfileSetupScreen extends StatelessWidget {
   ProfileSetupScreen({super.key});
 
-  final ProfileSetupController controller =
-      Get.put(ProfileSetupController());
+  final ProfileSetupController controller = Get.put(ProfileSetupController());
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +58,7 @@ class ProfileSetupScreen extends StatelessWidget {
                 children: [
                   // Reactive Profile Image
                   Obx(() {
-                    final imageBytes =
-                        controller.selectedImageBytes.value;
+                    final imageBytes = controller.selectedImageBytes.value;
 
                     return CircleAvatar(
                       radius: Responsive.w(context, 70),
@@ -79,8 +76,7 @@ class ProfileSetupScreen extends StatelessWidget {
                           ? Icon(
                               Icons.person,
                               size: Responsive.w(context, 110),
-                              color:
-                                  theme.colorScheme.onSurfaceVariant,
+                              color: theme.colorScheme.onSurfaceVariant,
                             )
                           : null,
                     );
@@ -110,10 +106,8 @@ class ProfileSetupScreen extends StatelessWidget {
                           Get.bottomSheet(
                             Container(
                               padding: EdgeInsets.symmetric(
-                                horizontal:
-                                    Responsive.w(context, 24),
-                                vertical:
-                                    Responsive.h(context, 56),
+                                horizontal: Responsive.w(context, 24),
+                                vertical: Responsive.h(context, 56),
                               ),
 
                               child: Column(
@@ -122,65 +116,46 @@ class ProfileSetupScreen extends StatelessWidget {
                                   // Bottom Sheet Heading
                                   Text(
                                     'Choose Profile Picture',
-                                    style: theme
-                                        .textTheme.titleLarge
-                                        ?.copyWith(
+                                    style: theme.textTheme.titleLarge?.copyWith(
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
 
-                                  SizedBox(
-                                    height:
-                                        Responsive.h(context, 20),
-                                  ),
+                                  SizedBox(height: Responsive.h(context, 20)),
 
                                   // Camera Option
                                   GestureDetector(
-                                    behavior:
-                                        HitTestBehavior.opaque,
+                                    behavior: HitTestBehavior.opaque,
 
                                     onTap: () {
                                       Get.back();
 
-                                      controller.pickImage(
-                                        ImageSource.camera,
-                                      );
+                                      controller.pickImage(ImageSource.camera);
                                     },
 
                                     child: Row(
                                       children: [
-                                        const Icon(
-                                          Icons.camera_alt_outlined,
-                                        ),
+                                        const Icon(Icons.camera_alt_outlined),
 
                                         SizedBox(
-                                          width:
-                                              Responsive.w(context, 27),
+                                          width: Responsive.w(context, 27),
                                         ),
 
-                                        const Text(
-                                          "Take Picture from Camera",
-                                        ),
+                                        const Text("Take Picture from Camera"),
                                       ],
                                     ),
                                   ),
 
-                                  SizedBox(
-                                    height:
-                                        Responsive.h(context, 26),
-                                  ),
+                                  SizedBox(height: Responsive.h(context, 26)),
 
                                   // Gallery Option
                                   GestureDetector(
-                                    behavior:
-                                        HitTestBehavior.opaque,
+                                    behavior: HitTestBehavior.opaque,
 
                                     onTap: () {
                                       Get.back();
 
-                                      controller.pickImage(
-                                        ImageSource.gallery,
-                                      );
+                                      controller.pickImage(ImageSource.gallery);
                                     },
 
                                     child: Row(
@@ -190,13 +165,10 @@ class ProfileSetupScreen extends StatelessWidget {
                                         ),
 
                                         SizedBox(
-                                          width:
-                                              Responsive.w(context, 27),
+                                          width: Responsive.w(context, 27),
                                         ),
 
-                                        const Text(
-                                          "Select Image from Gallery",
-                                        ),
+                                        const Text("Select Image from Gallery"),
                                       ],
                                     ),
                                   ),
@@ -204,14 +176,11 @@ class ProfileSetupScreen extends StatelessWidget {
                               ),
                             ),
 
-                            backgroundColor:
-                                theme.colorScheme.surface,
+                            backgroundColor: theme.colorScheme.surface,
 
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(
-                                  Responsive.w(context, 20),
-                                ),
+                                top: Radius.circular(Responsive.w(context, 20)),
                               ),
                             ),
                           );
@@ -232,15 +201,12 @@ class ProfileSetupScreen extends StatelessWidget {
 
               // 4. Full Name
               TextField(
-                controller: TextEditingController(
-                  text: 'Ali Khan',
-                ),
+                controller: TextEditingController(text: 'Ali Khan'),
 
                 style: theme.textTheme.bodyMedium,
 
                 decoration: InputDecoration(
-                  prefixIcon:
-                      const Icon(Icons.person_outline),
+                  prefixIcon: const Icon(Icons.person_outline),
 
                   filled: true,
                   fillColor: theme.colorScheme.surface,
@@ -259,15 +225,12 @@ class ProfileSetupScreen extends StatelessWidget {
               TextField(
                 readOnly: true,
 
-                controller: TextEditingController(
-                  text: '15 Mar 2000',
-                ),
+                controller: TextEditingController(text: '15 Mar 2000'),
 
                 style: theme.textTheme.bodyMedium,
 
                 decoration: InputDecoration(
-                  prefixIcon:
-                      const Icon(Icons.calendar_month_outlined),
+                  prefixIcon: const Icon(Icons.calendar_month_outlined),
 
                   filled: true,
                   fillColor: theme.colorScheme.surface,
@@ -286,15 +249,12 @@ class ProfileSetupScreen extends StatelessWidget {
               TextField(
                 readOnly: true,
 
-                controller: TextEditingController(
-                  text: 'Male',
-                ),
+                controller: TextEditingController(text: 'Male'),
 
                 style: theme.textTheme.bodyMedium,
 
                 decoration: InputDecoration(
-                  prefixIcon:
-                      const Icon(Icons.person_outline),
+                  prefixIcon: const Icon(Icons.person_outline),
 
                   filled: true,
                   fillColor: theme.colorScheme.surface,
@@ -311,15 +271,12 @@ class ProfileSetupScreen extends StatelessWidget {
 
               // 7. Location
               TextField(
-                controller: TextEditingController(
-                  text: 'Karachi, Pakistan',
-                ),
+                controller: TextEditingController(text: 'Karachi, Pakistan'),
 
                 style: theme.textTheme.bodyMedium,
 
                 decoration: InputDecoration(
-                  prefixIcon:
-                      const Icon(Icons.location_on_outlined),
+                  prefixIcon: const Icon(Icons.location_on_outlined),
 
                   filled: true,
                   fillColor: theme.colorScheme.surface,

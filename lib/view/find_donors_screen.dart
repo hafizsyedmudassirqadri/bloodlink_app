@@ -2,6 +2,7 @@ import 'package:bloodlink/constants/app_colors.dart';
 import 'package:bloodlink/controllers/find_donors_controller.dart';
 import 'package:bloodlink/controllers/navigation_controller.dart';
 import 'package:bloodlink/core/responsive.dart';
+import 'package:bloodlink/view/donor_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -208,11 +209,9 @@ class FindDonorsScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
-
                       onTap: () {
-                        Get.find<NavigationController>().openDonorDetails(
-                          donors[index],
-                        );
+                        print("DONORRRR====> ${donors[index]}");
+                        Get.to(() => DonorDetailsScreen(donor: donors[index]));
                       },
 
                       child: donorCard(context, donors[index]),

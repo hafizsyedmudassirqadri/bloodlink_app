@@ -60,7 +60,7 @@ class DonorDetailsScreen extends StatelessWidget {
 
                     child: IconButton(
                       onPressed: () {
-                        Get.find<NavigationController>().backToDonors();
+                        Get.back();
                       },
 
                       style: IconButton.styleFrom(

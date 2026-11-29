@@ -43,11 +43,7 @@ class BloodLinkBottomNavigationBar extends StatelessWidget {
           icon: Icon(Icons.chat_bubble_outline),
           label: "Requests",
         ),
-        // Activity
-        BottomNavigationBarItem(
-          icon: Icon(Icons.favorite_border),
-          label: "Activity",
-        ),
+
         // Profile
         BottomNavigationBarItem(
           icon: Icon(Icons.person_outline),

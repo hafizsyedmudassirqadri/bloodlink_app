@@ -7,7 +7,8 @@ class ChatController extends GetxController {
 
   // Store Message in List
   RxList<Map<String, dynamic>> messages = <Map<String, dynamic>>[
-{"message": "Assalamu alikum", "time": DateTime.now(), "isMe": false}
+{"message": "Assalamu alikum", "time": DateTime.now(), "isMe": false},
+{"message": "Walaikum Asslam", "time": DateTime.now(), "isMe": true}
 
   ].obs;
 

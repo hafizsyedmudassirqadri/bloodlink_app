@@ -1,13 +1,20 @@
 import 'package:bloodlink/constants/app_colors.dart';
 import 'package:bloodlink/controllers/home_controller.dart';
 import 'package:bloodlink/core/responsive.dart';
+import 'package:bloodlink/view/create_blood_request.dart';
 import 'package:bloodlink/view/donation_cycle_screen.dart';
+import 'package:bloodlink/view/my_blood_requests_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:bloodlink/controllers/blood_request_feed_controller.dart';
 
 class HomeScreen extends StatelessWidget {
-  new({super.key});
+  HomeScreen({super.key});
   final HomeController controller = Get.put(HomeController());
+  final BloodRequestFeedController feedController = Get.put(
+    BloodRequestFeedController(),
+    permanent: true,
+  );
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -86,63 +93,93 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               SizedBox(height: Responsive.h(context, 25)),
+
               // 2. EMERGENCY BANNER
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(Responsive.w(context, 16)),
+              // 2. DYNAMIC BLOOD REQUEST BANNER
+              Obx(() {
+                final request = feedController.latestRequest;
 
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(
-                    Responsive.w(context, 14),
+                if (request == null) {
+                  return const SizedBox.shrink();
+                }
+
+                return Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(Responsive.w(context, 16)),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(
+                      Responsive.w(context, 14),
+                    ),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Emergency Need!',
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              color: Colors.white,
-                              fontSize: Responsive.sp(context, 22),
-                              fontWeight: FontWeight.bold,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              request.isEmergency
+                                  ? "Emergency Need!"
+                                  : "Blood Request",
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                color: Colors.white,
+                                fontSize: Responsive.sp(context, 22),
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
 
-                          SizedBox(height: Responsive.h(context, 6)),
+                            SizedBox(height: Responsive.h(context, 6)),
 
-                          Text(
-                            'O− Blood Required',
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
+                            Text(
+                              "${request.bloodGroup} Blood Required",
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
 
-                          SizedBox(height: Responsive.h(context, 4)),
+                            SizedBox(height: Responsive.h(context, 4)),
 
-                          Text(
-                            'Mayo Hospital, Lahore\n2 min ago',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: Colors.white,
+                            Text(
+                              "${request.units} ${request.units == 1 ? 'Unit' : 'Units'} Required",
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                        ],
+
+                            SizedBox(height: Responsive.h(context, 4)),
+
+                            Text(
+                              request.hospital,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+
+                            SizedBox(height: Responsive.h(context, 4)),
+
+                            Text(
+                              "Need before: ${request.needBefore.day}/${request.needBefore.month}/${request.needBefore.year}",
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
 
-                    Image.asset(
-                      'assets/home screen/siren.png',
-                      width: Responsive.w(context, 72),
-                      height: Responsive.h(context, 82),
-                      fit: BoxFit.contain,
-                    ),
-                  ],
-                ),
-              ),
+                      Image.asset(
+                        'assets/home screen/siren.png',
+                        width: Responsive.w(context, 72),
+                        height: Responsive.h(context, 82),
+                        fit: BoxFit.contain,
+                      ),
+                    ],
+                  ),
+                );
+              }),
+
               SizedBox(height: Responsive.h(context, 18)),
 
               // 3. MAIN ACTION CARDS
@@ -159,7 +196,9 @@ class HomeScreen extends StatelessWidget {
                     context,
                     "Request\nBlood",
                     "assets/home screen/plus.png",
-                    () => controller.comingSoon('Request Blood'),
+                    () {
+                      Get.to(() => CreateBloodRequest());
+                    },
                   ),
                   SizedBox(width: Responsive.w(context, 10)),
                   mainActionCard(
@@ -190,7 +229,10 @@ class HomeScreen extends StatelessWidget {
                     context,
                     'My\nRequests',
                     'assets/home screen/calendar.png',
-                    () => controller.changeTab(2),
+                    () {
+                      Get.to(() => MyBloodRequestsScreen());
+                      controller.changeTab(2);
+                    },
                   ),
 
                   SizedBox(width: Responsive.w(context, 8)),
