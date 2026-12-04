@@ -54,6 +54,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'auth_controller.dart';
+import 'api_controller.dart';
+import '../constants/api_constants.dart';
+import '../view/blood_group_screen.dart';
 
 class ProfileSetupController extends GetxController {
   final ImagePicker picker = ImagePicker();
@@ -62,6 +66,25 @@ class ProfileSetupController extends GetxController {
   final Rxn<Uint8List> selectedImageBytes = Rxn<Uint8List>();
 
   static const String profileImageKey = 'profile_image';
+
+  final AuthController authController = Get.find<AuthController>();
+
+  final TextEditingController nameController =
+  TextEditingController();
+
+  final TextEditingController dateOfBirthController =
+  TextEditingController();
+
+  final TextEditingController genderController =
+  TextEditingController();
+
+  final TextEditingController cityController =
+  TextEditingController();
+
+  final ApiController apiController = ApiController();
+  RxBool isSaving = false.obs;
+
+
 
   // Select image and save it
   Future<void> pickImage(ImageSource source) async {
@@ -115,9 +138,104 @@ class ProfileSetupController extends GetxController {
     }
   }
 
+
+  Future<void> saveProfile() async {
+    if (isSaving.value == true) {
+      return;
+    }
+    String name = nameController.text.trim();
+    String dateOfBirth = dateOfBirthController.text.trim();
+    String gender = genderController.text.trim();
+    String city = cityController.text.trim();
+    if (name.isEmpty ||
+        dateOfBirth.isEmpty ||
+        gender.isEmpty ||
+        city.isEmpty) {
+      Get.snackbar('Profile', 'Fill All the fields');
+      return;
+    }
+    Map<String, dynamic> body = {
+      'name': name,
+      'dateOfBirth': dateOfBirth,
+      'gender': gender,
+      'city': city,
+    };
+    isSaving.value = true;
+    try {
+      final response = await apiController.patch(
+        ApiConstants.me,
+        body,
+        authController.accessToken,
+      );
+      if (response['success'] == true) {
+        authController.user['name'] = name;
+        authController.user['dateOfBirth'] = dateOfBirth;
+        authController.user['gender'] = gender;
+        authController.user['city'] = city;
+        Get.snackbar('Profile', 'Profile saved successfully');
+        Get.off(() => BloodGroupScreen());
+      } else {
+        Get.snackbar('Profile', 'Profile did not save');
+      }
+    } catch (error) {
+      Get.snackbar('Profile', error.toString());
+    } finally {
+      isSaving.value = false;
+    }
+
+  }
+
+  Future<void> selectDateOfBirth(BuildContext context) async {
+    final selectedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime(2000, 1, 1),
+      firstDate: DateTime(1900, 1, 1),
+      lastDate: DateTime.now(),
+    );
+
+    if (selectedDate == null) {
+      return;
+    }
+    String year = selectedDate.year.toString();
+    String month = selectedDate.month.toString();
+    String day = selectedDate.day.toString();
+    if (month.length == 1) {
+      month = '0$month';
+    }
+
+    if (day.length == 1) {
+      day = '0$day';
+    }
+    dateOfBirthController.text = '$year-$month-$day';
+  }
+
+
+  void selectGender(String gender) {
+    genderController.text = gender;
+  }
+
   @override
   void onInit() {
     super.onInit();
+
+    if (authController.user['name'] != null) {
+      nameController.text = authController.user['name'].toString();
+    }
+
+    if (authController.user['city'] != null) {
+      cityController.text = authController.user['city'].toString();
+    }
+
     loadSavedImage();
+  }
+
+  @override
+  void onClose() {
+    nameController.dispose();
+    dateOfBirthController.dispose();
+    genderController.dispose();
+    cityController.dispose();
+
+    super.onClose();
   }
 }

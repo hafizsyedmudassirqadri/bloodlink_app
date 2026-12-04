@@ -1,5 +1,7 @@
+
 import 'package:bloodlink/constants/app_colors.dart';
 import 'package:bloodlink/core/responsive.dart';
+import 'package:bloodlink/view/saved_donors_screen.dart';
 import 'package:bloodlink/view/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -29,7 +31,10 @@ class MyProfileScreen extends StatelessWidget {
           onPressed: () {
             Get.back();
           },
-          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
+          icon: Icon(
+            Icons.arrow_back,
+            color: theme.colorScheme.onSurface,
+          ),
         ),
       ),
 
@@ -46,7 +51,8 @@ class MyProfileScreen extends StatelessWidget {
                 // Profile Avatar
                 CircleAvatar(
                   radius: Responsive.w(context, 48),
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  backgroundColor:
+                      theme.colorScheme.surfaceContainerHighest,
                   child: ClipOval(
                     child: Image.asset(
                       "assets/profile_setup/avatar-ali.png",
@@ -87,7 +93,7 @@ class MyProfileScreen extends StatelessWidget {
 
                 SizedBox(height: Responsive.h(context, 20)),
 
-                // Statistics Cards
+                // Statistics
                 Row(
                   children: [
                     Expanded(
@@ -128,7 +134,7 @@ class MyProfileScreen extends StatelessWidget {
                   icon: Icons.person_outline,
                   title: "Edit Profile",
                   onTap: () {
-                    // Edit Profile navigation later
+                    // Navigation later
                   },
                 ),
 
@@ -140,7 +146,7 @@ class MyProfileScreen extends StatelessWidget {
                   icon: Icons.favorite_border,
                   title: "Saved Donors",
                   onTap: () {
-                    // Saved Donors navigation later
+                    Get.to(() => const SavedDonorsScreen());
                   },
                 ),
 
@@ -152,7 +158,7 @@ class MyProfileScreen extends StatelessWidget {
                   icon: Icons.access_time_outlined,
                   title: "Donation Cycle",
                   onTap: () {
-                    // Donation Cycle navigation later
+                    // Navigation later
                   },
                 ),
 
@@ -164,7 +170,6 @@ class MyProfileScreen extends StatelessWidget {
                   icon: Icons.settings_outlined,
                   title: "Settings",
                   onTap: () {
-                    debugPrint("Settings icon clicked!");
                     Get.to(() => const SettingsScreen());
                   },
                 ),
@@ -177,7 +182,7 @@ class MyProfileScreen extends StatelessWidget {
                   icon: Icons.verified_user_outlined,
                   title: "Privacy & Security",
                   onTap: () {
-                    // Privacy & Security navigation later
+                    // Navigation later
                   },
                 ),
 
@@ -189,7 +194,7 @@ class MyProfileScreen extends StatelessWidget {
                   icon: Icons.chat_bubble_outline,
                   title: "Help & Support",
                   onTap: () {
-                    // Help & Support navigation later
+                    // Navigation later
                   },
                 ),
 
@@ -202,7 +207,7 @@ class MyProfileScreen extends StatelessWidget {
                   title: "Logout",
                   isLogout: true,
                   onTap: () {
-                    // Logout logic later
+                    // Logout functionality later
                   },
                 ),
 
@@ -227,7 +232,9 @@ class MyProfileScreen extends StatelessWidget {
       height: Responsive.h(context, 66),
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(Responsive.w(context, 12)),
+        borderRadius: BorderRadius.circular(
+          Responsive.w(context, 12),
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -274,18 +281,27 @@ class MyProfileScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: Responsive.h(context, 44),
-      padding: EdgeInsets.symmetric(horizontal: Responsive.w(context, 12)),
+      padding: EdgeInsets.symmetric(
+        horizontal: Responsive.w(context, 12),
+      ),
       decoration: BoxDecoration(
-        color: isDark ? theme.colorScheme.surface : const Color(0xFFF7F9FC),
-        borderRadius: BorderRadius.circular(Responsive.w(context, 8)),
+        color: isDark
+            ? theme.colorScheme.surface
+            : const Color(0xFFF7F9FC),
+        borderRadius: BorderRadius.circular(
+          Responsive.w(context, 8),
+        ),
         border: Border.all(
-          color: isDark ? theme.dividerColor : const Color(0xFFD5DCE7),
+          color: isDark
+              ? theme.dividerColor
+              : const Color(0xFFD5DCE7),
           width: 1,
         ),
       ),
+
       child: Row(
         children: [
-          // Reusable IconButton
+          // Only IconButton handles navigation
           IconButton(
             onPressed: onTap,
             padding: EdgeInsets.zero,

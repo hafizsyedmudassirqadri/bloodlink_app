@@ -1,3 +1,4 @@
+
 import 'package:bloodlink/view/chat_screen.dart';
 import 'package:bloodlink/view/request_tracking_screen.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +14,8 @@ class DonorDetailsScreen extends StatelessWidget {
 
   DonorDetailsScreen({super.key, required this.donor});
 
-  final DonorDetailsController controller = Get.put(DonorDetailsController());
+  final DonorDetailsController controller =
+      Get.put(DonorDetailsController());
 
   @override
   Widget build(BuildContext context) {
@@ -27,250 +29,288 @@ class DonorDetailsScreen extends StatelessWidget {
     final isAvailable = donor['status'] == 'Available';
     final isVerified = donor['verified'] == 'true';
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: Responsive.w(context, 18),
-            vertical: Responsive.h(context, 12),
-          ),
+    return Scaffold(
+      // Background follows Light / Dark / System theme
+      backgroundColor: theme.scaffoldBackgroundColor,
 
-          child: Column(
-            children: [
-              // 1. DONOR PORTRAIT
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      Responsive.w(context, 14),
-                    ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: Responsive.w(context, 18),
+              vertical: Responsive.h(context, 12),
+            ),
 
-                    child: Image.asset(
-                      donor['portrait']!,
-                      width: double.infinity,
-                      height: Responsive.h(context, 205),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-
-                  // Back button
-                  Positioned(
-                    top: Responsive.h(context, 8),
-                    left: Responsive.w(context, 8),
-
-                    child: IconButton(
-                      onPressed: () {
-                        Get.back();
-                      },
-
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.black45,
+            child: Column(
+              children: [
+                // 1. DONOR PORTRAIT
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        Responsive.w(context, 14),
                       ),
 
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: Responsive.h(context, 18)),
-
-              // 2. DONOR NAME
-              Text(
-                name,
-                textAlign: TextAlign.center,
-
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontSize: Responsive.sp(context, 25),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              SizedBox(height: Responsive.h(context, 5)),
-
-              // 3. VERIFIED DONOR
-              if (isVerified)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.check,
-                      color: AppColors.success,
-                      size: Responsive.sp(context, 18),
+                      child: Image.asset(
+                        donor['portrait']!,
+                        width: double.infinity,
+                        height: Responsive.h(context, 205),
+                        fit: BoxFit.cover,
+                      ),
                     ),
 
-                    SizedBox(width: Responsive.w(context, 4)),
+                    // Back button
+                    Positioned(
+                      top: Responsive.h(context, 8),
+                      left: Responsive.w(context, 8),
 
-                    Text(
-                      'Verified Donor',
+                      child: IconButton(
+                        onPressed: () {
+                          Get.back();
+                        },
 
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.success,
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black45,
+                        ),
+
+                        icon: const Icon(
+                          Icons.arrow_back,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
                 ),
 
-              SizedBox(height: Responsive.h(context, 12)),
+                SizedBox(height: Responsive.h(context, 18)),
 
-              // 4. AVAILABILITY
-              Container(
-                width: Responsive.w(context, 130),
-                padding: EdgeInsets.symmetric(
-                  vertical: Responsive.h(context, 7),
-                ),
-
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-
-                  borderRadius: BorderRadius.circular(
-                    Responsive.w(context, 25),
-                  ),
-
-                  border: Border.all(color: theme.dividerColor),
-                ),
-
-                child: Text(
-                  donor['status'] ?? 'Unknown',
+                // 2. DONOR NAME
+                Text(
+                  name,
                   textAlign: TextAlign.center,
 
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: isAvailable ? AppColors.success : Colors.orange,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontSize: Responsive.sp(context, 25),
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
 
-              SizedBox(height: Responsive.h(context, 20)),
+                SizedBox(height: Responsive.h(context, 5)),
 
-              // 5. DONOR INFORMATION CARDS
-              Row(
-                children: [
-                  infoCard(context, group, 'Blood Group', isDark),
-
-                  SizedBox(width: Responsive.w(context, 7)),
-
-                  infoCard(context, '$distance km', 'Distance', isDark),
-
-                  SizedBox(width: Responsive.w(context, 7)),
-
-                  infoCard(context, donations, 'Donations', isDark),
-                ],
-              ),
-
-              SizedBox(height: Responsive.h(context, 40)),
-
-              // 6. SEND DONATION REQUEST
-              SizedBox(
-                width: double.infinity,
-                height: Responsive.h(context, 45),
-
-                child: ElevatedButton(
-                  onPressed: () {
-                    controller.sendDonationRequest(name);
-                  },
-
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        Responsive.w(context, 10),
+                // 3. VERIFIED DONOR
+                if (isVerified)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.check,
+                        color: AppColors.success,
+                        size: Responsive.sp(context, 18),
                       ),
+
+                      SizedBox(width: Responsive.w(context, 4)),
+
+                      Text(
+                        'Verified Donor',
+
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.success,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                SizedBox(height: Responsive.h(context, 12)),
+
+                // 4. AVAILABILITY
+                Container(
+                  width: Responsive.w(context, 130),
+
+                  padding: EdgeInsets.symmetric(
+                    vertical: Responsive.h(context, 7),
+                  ),
+
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+
+                    borderRadius: BorderRadius.circular(
+                      Responsive.w(context, 25),
+                    ),
+
+                    border: Border.all(
+                      color: theme.dividerColor,
                     ),
                   ),
 
                   child: Text(
-                    'Send Donation Request',
+                    donor['status'] ?? 'Unknown',
+                    textAlign: TextAlign.center,
 
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Colors.white,
+                    style: theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
+                      color: isAvailable
+                          ? AppColors.success
+                          : Colors.orange,
                     ),
                   ),
                 ),
-              ),
 
-              SizedBox(height: Responsive.h(context, 12)),
+                SizedBox(height: Responsive.h(context, 20)),
 
-              // 7. CHAT AND LOCATION BUTTONS
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: Responsive.h(context, 43),
+                // 5. DONOR INFORMATION CARDS
+                Row(
+                  children: [
+                    infoCard(
+                      context,
+                      group,
+                      'Blood Group',
+                      isDark,
+                    ),
 
-                      child: OutlinedButton(
-                        onPressed: () {
-                          controller.openChat(name);
-                          Get.to(() => ChatScreen());
-                        },
+                    SizedBox(width: Responsive.w(context, 7)),
 
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: theme.colorScheme.onSurface,
+                    infoCard(
+                      context,
+                      '$distance km',
+                      'Distance',
+                      isDark,
+                    ),
 
-                          side: BorderSide(color: theme.colorScheme.onSurface),
+                    SizedBox(width: Responsive.w(context, 7)),
 
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              Responsive.w(context, 10),
+                    infoCard(
+                      context,
+                      donations,
+                      'Donations',
+                      isDark,
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: Responsive.h(context, 40)),
+
+                // 6. SEND DONATION REQUEST
+                SizedBox(
+                  width: double.infinity,
+                  height: Responsive.h(context, 45),
+
+                  child: ElevatedButton(
+                    onPressed: () {
+                      controller.sendDonationRequest(name);
+                    },
+
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          Responsive.w(context, 10),
+                        ),
+                      ),
+                    ),
+
+                    child: Text(
+                      'Send Donation Request',
+
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: Responsive.h(context, 12)),
+
+                // 7. CHAT AND LOCATION BUTTONS
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: Responsive.h(context, 43),
+
+                        child: OutlinedButton(
+                          onPressed: () {
+                            controller.openChat(name);
+                            Get.to(() => ChatScreen());
+                          },
+
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor:
+                                theme.colorScheme.onSurface,
+
+                            side: BorderSide(
+                              color: theme.colorScheme.onSurface,
+                            ),
+
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                Responsive.w(context, 10),
+                              ),
                             ),
                           ),
-                        ),
 
-                        child: Text(
-                          'Chat',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                          child: Text(
+                            'Chat',
+
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
 
-                  SizedBox(width: Responsive.w(context, 5)),
+                    SizedBox(width: Responsive.w(context, 5)),
 
-                  Expanded(
-                    child: SizedBox(
-                      height: Responsive.h(context, 43),
+                    Expanded(
+                      child: SizedBox(
+                        height: Responsive.h(context, 43),
 
-                      child: OutlinedButton(
-                        onPressed: () {
-                          controller.viewLocation();
-                          Get.to(() => RequestTrackingScreen());
-                        },
+                        child: OutlinedButton(
+                          onPressed: () {
+                            controller.viewLocation();
 
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: theme.colorScheme.onSurface,
+                            Get.to(
+                              () => RequestTrackingScreen(),
+                            );
+                          },
 
-                          side: BorderSide(color: theme.colorScheme.onSurface),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor:
+                                theme.colorScheme.onSurface,
 
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              Responsive.w(context, 10),
+                            side: BorderSide(
+                              color: theme.colorScheme.onSurface,
+                            ),
+
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                Responsive.w(context, 10),
+                              ),
                             ),
                           ),
-                        ),
 
-                        child: Text(
-                          'View Location',
-                          maxLines: 1,
+                          child: Text(
+                            'View Location',
+                            maxLines: 1,
 
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontSize: Responsive.sp(context, 13),
-                            fontWeight: FontWeight.bold,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: Responsive.sp(context, 13),
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
 
-              SizedBox(height: Responsive.h(context, 15)),
-            ],
+                SizedBox(height: Responsive.h(context, 15)),
+              ],
+            ),
           ),
         ),
       ),
@@ -291,9 +331,13 @@ class DonorDetailsScreen extends StatelessWidget {
         height: Responsive.h(context, 66),
 
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF47252E) : const Color(0xFFFFE8EC),
+          color: isDark
+              ? const Color(0xFF47252E)
+              : const Color(0xFFFFE8EC),
 
-          borderRadius: BorderRadius.circular(Responsive.w(context, 12)),
+          borderRadius: BorderRadius.circular(
+            Responsive.w(context, 12),
+          ),
         ),
 
         child: Column(

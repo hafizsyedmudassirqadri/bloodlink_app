@@ -8,40 +8,50 @@ import 'package:get/get.dart';
 
 class FindDonorsScreen extends StatelessWidget {
   FindDonorsScreen({super.key});
+
   final FindDonorsController controller = Get.put(FindDonorsController());
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: Responsive.w(context, 22),
           vertical: Responsive.h(context, 14),
         ),
+
         child: Column(
           children: [
-            //  HEADER
+            // HEADER
             Row(
               children: [
-                IconButton(
-                  onPressed: () {
-                    Get.find<NavigationController>().changeTab(0);
-                  },
-                  icon: Icon(
-                    Icons.arrow_back,
-                    color: theme.colorScheme.onSurface,
+                SizedBox(
+                  width: Responsive.w(context, 44),
+                  child: IconButton(
+                    onPressed: () {
+                      Get.find<NavigationController>().changeTab(0);
+                    },
+                    icon: Icon(
+                      Icons.arrow_back,
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
                 ),
-                SizedBox(width: Responsive.w(context, 48)),
+
                 Expanded(
                   child: Text(
                     'Find Blood Donors',
+                    textAlign: TextAlign.center,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontSize: Responsive.sp(context, 22),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
+
+                SizedBox(width: Responsive.w(context, 44)),
               ],
             ),
 
@@ -59,6 +69,7 @@ class FindDonorsScreen extends StatelessWidget {
 
               decoration: InputDecoration(
                 hintText: 'Search by blood group, area or name',
+
                 hintStyle: theme.textTheme.bodySmall,
 
                 prefixIcon: Icon(
@@ -96,31 +107,36 @@ class FindDonorsScreen extends StatelessWidget {
 
             SizedBox(height: Responsive.h(context, 16)),
 
-            // 3. FILTER BUTTONS
+            // FILTER BUTTONS
             Obx(() {
               return Row(
                 children: [
-                  // Blood Group
+                  // Blood Group Filter
                   Expanded(
-                    child: PopupMenuButton(
+                    child: PopupMenuButton<String>(
                       onSelected: (value) {
                         controller.selectedBloodGroup.value = value;
                       },
+
                       itemBuilder: (context) => [
-                        PopupMenuItem(value: 'All', child: Text('All Groups')),
-                        PopupMenuItem(value: 'A+', child: Text('A+')),
-                        PopupMenuItem(value: 'A-', child: Text('A-')),
-                        PopupMenuItem(value: 'B+', child: Text('B+')),
-                        PopupMenuItem(value: 'B-', child: Text('B-')),
-                        PopupMenuItem(value: 'AB+', child: Text('AB+')),
-                        PopupMenuItem(value: 'AB-', child: Text('AB-')),
-                        PopupMenuItem(value: 'O+', child: Text('O+')),
-                        PopupMenuItem(value: 'O-', child: Text('O-')),
+                        const PopupMenuItem(
+                          value: 'All',
+                          child: Text('All Groups'),
+                        ),
+                        const PopupMenuItem(value: 'A+', child: Text('A+')),
+                        const PopupMenuItem(value: 'A-', child: Text('A-')),
+                        const PopupMenuItem(value: 'B+', child: Text('B+')),
+                        const PopupMenuItem(value: 'B-', child: Text('B-')),
+                        const PopupMenuItem(value: 'AB+', child: Text('AB+')),
+                        const PopupMenuItem(value: 'AB-', child: Text('AB-')),
+                        const PopupMenuItem(value: 'O+', child: Text('O+')),
+                        const PopupMenuItem(value: 'O-', child: Text('O-')),
                       ],
+
                       child: filterButton(
                         context,
-                        controller.selectedBloodGroup.value == "All"
-                            ? "Blood Group"
+                        controller.selectedBloodGroup.value == 'All'
+                            ? 'Blood Group'
                             : controller.selectedBloodGroup.value,
                         controller.selectedBloodGroup.value != 'All',
                       ),
@@ -128,9 +144,12 @@ class FindDonorsScreen extends StatelessWidget {
                   ),
 
                   SizedBox(width: Responsive.w(context, 7)),
+
+                  // Distance Filter
                   Expanded(
                     child: GestureDetector(
                       onTap: controller.toggleDistance,
+
                       child: filterButton(
                         context,
                         controller.nearbyOnly.value
@@ -140,12 +159,14 @@ class FindDonorsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   SizedBox(width: Responsive.w(context, 7)),
 
-                  // Avalability
+                  // Availability Filter
                   Expanded(
                     child: GestureDetector(
                       onTap: controller.toggleAvailability,
+
                       child: filterButton(
                         context,
                         controller.availableOnly.value
@@ -160,8 +181,8 @@ class FindDonorsScreen extends StatelessWidget {
             }),
 
             SizedBox(height: Responsive.h(context, 18)),
-            // 4. DONOR COUNT AND FILTER ICON
 
+            // DONOR COUNT AND RESET FILTER ICON
             Obx(
               () => Row(
                 children: [
@@ -172,6 +193,7 @@ class FindDonorsScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
                   const Spacer(),
 
                   IconButton(
@@ -190,31 +212,41 @@ class FindDonorsScreen extends StatelessWidget {
 
             SizedBox(height: Responsive.h(context, 8)),
 
+            // DONORS LIST
             Expanded(
               child: Obx(() {
                 final donors = controller.visibleDonors;
+
                 if (donors.isEmpty) {
-                  return Center(child: Text("Donor is Not Found"));
+                  return Center(
+                    child: Text(
+                      "No Donors Found",
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  );
                 }
 
                 return ListView.separated(
-                  separatorBuilder: (context, index) {
-                    return Divider(
-                      color: theme.dividerColor.withValues(alpha: 0.4),
-                      height: Responsive.h(context, 10),
-                    );
-                  },
                   itemCount: donors.length,
 
+                  separatorBuilder: (context, index) {
+                    return Divider(
+                      color: theme.dividerColor,
+                      height: Responsive.h(context, 12),
+                    );
+                  },
+
                   itemBuilder: (context, index) {
+                    final donor = donors[index];
+
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
+
                       onTap: () {
-                        print("DONORRRR====> ${donors[index]}");
-                        Get.to(() => DonorDetailsScreen(donor: donors[index]));
+                        Get.to(() => DonorDetailsScreen(donor: donor));
                       },
 
-                      child: donorCard(context, donors[index]),
+                      child: donorCard(context, donor),
                     );
                   },
                 );
@@ -226,100 +258,150 @@ class FindDonorsScreen extends StatelessWidget {
     );
   }
 
-  // Reusable Filter Button
-
+  // REUSABLE FILTER BUTTON
   Widget filterButton(BuildContext context, String title, bool isSelected) {
     final theme = Theme.of(context);
+
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       height: Responsive.h(context, 34),
       alignment: Alignment.center,
+
       decoration: BoxDecoration(
         color: isSelected
             ? (isDark ? const Color(0xFF47252E) : const Color(0xFFFFE8EC))
             : theme.colorScheme.surface,
+
         borderRadius: BorderRadius.circular(Responsive.w(context, 22)),
+
         border: Border.all(
           color: isSelected ? AppColors.primary : theme.dividerColor,
         ),
       ),
 
-      child: Text(
-        title,
-        textAlign: TextAlign.center,
-        style: theme.textTheme.bodySmall?.copyWith(
-          fontSize: Responsive.sp(context, 12),
-          fontWeight: FontWeight.w600,
-          color: isSelected ? AppColors.primary : theme.colorScheme.onSurface,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+
+        child: Text(
+          title,
+          textAlign: TextAlign.center,
+
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontSize: Responsive.sp(context, 12),
+            fontWeight: FontWeight.w600,
+
+            color: isSelected ? AppColors.primary : theme.colorScheme.onSurface,
+          ),
         ),
       ),
     );
   }
 
-  // Reusable Donor Card
+  // REUSABLE DONOR CARD
   Widget donorCard(BuildContext context, Map<String, String> donor) {
     final theme = Theme.of(context);
-    final name = donor["name"]!;
+
+    final name = donor['name']!;
+
     final isAvailable = donor['status'] == 'Available';
 
     return Container(
+      width: double.infinity,
+
       padding: EdgeInsets.symmetric(
         vertical: Responsive.h(context, 12),
-        horizontal: Responsive.w(context, 7),
+        horizontal: Responsive.w(context, 2),
       ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Responsive.w(context, 10)),
-        border: Border.all(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-        ),
-      ),
+
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+
         children: [
+          // DONOR AVATAR
           CircleAvatar(
             radius: Responsive.w(context, 25),
-            backgroundImage: AssetImage(donor["image"]!),
+            backgroundImage: AssetImage(donor['image']!),
           ),
+
           SizedBox(width: Responsive.w(context, 14)),
 
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+          // DONOR INFORMATION
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+
+              children: [
+                // Donor Name
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              SizedBox(height: Responsive.h(context, 3)),
-              Text(
-                "${donor["group"]}. ${donor["km"]} km . ${donor["city"]}",
-                style: theme.textTheme.bodySmall,
-              ),
 
-              SizedBox(height: Responsive.h(context, 3)),
+                SizedBox(height: Responsive.h(context, 4)),
 
-              // DONOR STATUS
-              Row(
-                children: [
-                  Container(
-                    height: Responsive.h(context, 7),
-                    width: Responsive.w(context, 7),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isAvailable ? AppColors.success : Colors.orange,
-                    ),
+                // Blood Group, Distance, City
+                Text(
+                  "${donor['group']} · ${donor['km']} km · ${donor['city']}",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  SizedBox(width: Responsive.w(context, 5)),
-                  Text(
-                    donor["status"]!,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isAvailable ? AppColors.success : Colors.orange,
+                ),
+
+                SizedBox(height: Responsive.h(context, 4)),
+
+                // DONOR AVAILABILITY STATUS
+                Row(
+                  children: [
+                    Container(
+                      width: Responsive.w(context, 7),
+                      height: Responsive.h(context, 7),
+
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isAvailable ? AppColors.success : Colors.orange,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+
+                    SizedBox(width: Responsive.w(context, 5)),
+
+                    Text(
+                      donor['status']!,
+
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: isAvailable ? AppColors.success : Colors.orange,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          SizedBox(width: Responsive.w(context, 8)),
+
+          // FAVORITE / SAVE ICON BUTTON
+          IconButton(
+            tooltip: 'Save Donor',
+
+            onPressed: () {
+              // Favorite functionality later
+            },
+
+            icon: Icon(
+              Icons.favorite_border,
+              color: AppColors.primary,
+              size: Responsive.sp(context, 27),
+            ),
           ),
         ],
       ),

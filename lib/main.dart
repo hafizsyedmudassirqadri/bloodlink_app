@@ -46,12 +46,17 @@ import 'package:get/get.dart';
 
 import 'app/app_theme.dart';
 import 'controllers/theme_controller.dart';
+import 'controllers/auth_controller.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Register ThemeController once for entire app
-  Get.put(ThemeController(), permanent: true);
+  final themeController = Get.put(ThemeController(), permanent: true);
+
+  await themeController.restoreThemeMode();
+
+  Get.put(AuthController(), permanent: true);
 
   runApp(const BloodLinkApp());
 }

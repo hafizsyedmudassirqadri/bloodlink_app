@@ -1,27 +1,29 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class FindDonorsController extends GetxController {
-  // 1. Search TextField controller
-  final TextEditingController searchController = TextEditingController();
 
-  // 2. Search text
-  RxString searchText = ''.obs;
+  // Search TextField Controller
+  final TextEditingController searchController =
+      TextEditingController();
 
-  // 3. Blood group filter
-  RxString selectedBloodGroup = 'All'.obs;
+  // Search Text
+  final RxString searchText = ''.obs;
 
-  // 4. Distance filter
-  RxBool nearbyOnly = false.obs;
+  // Blood Group Filter
+  final RxString selectedBloodGroup = 'All'.obs;
 
-  // 5. Availability filter
-  RxBool availableOnly = false.obs;
+  // Distance Filter
+  final RxBool nearbyOnly = false.obs;
 
-  // 6. Favorite donors
-  RxList<String> favorites = <String>[].obs;
+  // Availability Filter
+  final RxBool availableOnly = false.obs;
 
-  // 7. Sample donor data
+  // Favorite Donors (For Future Functionality)
+  final RxList<String> favorites = <String>[].obs;
 
+  // Sample Donors Data
   final List<Map<String, String>> donors = [
     {
       'name': 'Hassan Raza',
@@ -56,7 +58,6 @@ class FindDonorsController extends GetxController {
       'donations': '—',
       'verified': 'unknown',
     },
-
     {
       'name': 'Usman Ahmed',
       'group': 'B-',
@@ -70,44 +71,54 @@ class FindDonorsController extends GetxController {
     },
   ];
 
-  // 8. Search and filters
+  // Filtered Donors List
   List<Map<String, String>> get visibleDonors {
-    return donors.where((donor) {
-      final search = searchText.value.toLowerCase().trim();
 
+    return donors.where((donor) {
+
+      final search =
+          searchText.value.toLowerCase().trim();
+
+      // Search by Name, Blood Group, City
       final matchesSearch =
           donor['name']!.toLowerCase().contains(search) ||
           donor['group']!.toLowerCase().contains(search) ||
           donor['city']!.toLowerCase().contains(search);
 
+      // Blood Group Filter
       final matchesGroup =
           selectedBloodGroup.value == 'All' ||
           donor['group'] == selectedBloodGroup.value;
 
+      // Distance Filter
       final matchesDistance =
-          !nearbyOnly.value || double.parse(donor['km']!) <= 3.0;
+          !nearbyOnly.value ||
+          double.parse(donor['km']!) <= 3.0;
 
+      // Availability Filter
       final matchesAvailability =
-          !availableOnly.value || donor['status'] == 'Available';
+          !availableOnly.value ||
+          donor['status'] == 'Available';
 
       return matchesSearch &&
           matchesGroup &&
           matchesDistance &&
           matchesAvailability;
+
     }).toList();
   }
 
-  // 9. Distance filter toggle
+  // Toggle Distance Filter
   void toggleDistance() {
     nearbyOnly.value = !nearbyOnly.value;
   }
 
-  // 10. Availability filter toggle
+  // Toggle Availability Filter
   void toggleAvailability() {
     availableOnly.value = !availableOnly.value;
   }
 
-  // 11. Favorite toggle
+  // Favorite Functionality (For Future)
   void toggleFavorite(String name) {
     if (favorites.contains(name)) {
       favorites.remove(name);
@@ -116,16 +127,17 @@ class FindDonorsController extends GetxController {
     }
   }
 
-  // 12. Reset all filters
+  // Reset Filters
   void resetFilters() {
     searchController.clear();
+
     searchText.value = '';
     selectedBloodGroup.value = 'All';
     nearbyOnly.value = false;
     availableOnly.value = false;
   }
 
-  // 13. Dispose TextEditingController
+  // Dispose Controller
   @override
   void onClose() {
     searchController.dispose();

@@ -1,9 +1,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeController extends GetxController
     with WidgetsBindingObserver {
+
+  static const String _themeModeKey = 'theme_mode';
+  Future<void> _pendingThemeSave = Future<void>.value();
 
   // Selected theme: light, dark or system
   final Rx<ThemeMode> selectedMode = ThemeMode.light.obs;
@@ -25,6 +29,36 @@ class ThemeController extends GetxController
     updateDarkStatus();
 
     Get.changeThemeMode(mode);
+    _pendingThemeSave = _pendingThemeSave.then((_) => _saveThemeMode(mode));
+  }
+
+  Future<void> restoreThemeMode() async {
+    Object? savedMode;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      savedMode = prefs.get(_themeModeKey);
+    } catch (error) {
+      debugPrint('Failed to read the saved theme mode: $error');
+    }
+
+    selectedMode.value = switch (savedMode) {
+      'dark' => ThemeMode.dark,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.light,
+    };
+    updateDarkStatus();
+  }
+
+  Future<void> _saveThemeMode(ThemeMode mode) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = await prefs.setString(_themeModeKey, mode.name);
+      if (!saved) {
+        debugPrint('Failed to save the selected theme mode.');
+      }
+    } catch (error) {
+      debugPrint('Failed to save the selected theme mode: $error');
+    }
   }
 
   // Existing toggle will continue working

@@ -105,10 +105,7 @@ class BloodGroupScreen extends StatelessWidget {
                 height: Responsive.h(context, 48),
 
                 child: ElevatedButton(
-                  onPressed: () {
-                    Get.off(() => MainNavigationScreen());
-                    controller.continueNext();
-                  },
+                  onPressed: controller.continueNext,
 
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,

@@ -5,12 +5,13 @@ import 'package:get/get.dart';
 
 import '../widgets/auth_tabs.dart';
 
-import '../controllers/login_controller.dart';
+import '../controllers/auth_controller.dart';
 import '../widgets/theme_toggle.dart';
 
 class LoginScreen extends StatelessWidget {
   LoginScreen({super.key});
-  final LoginController controller = Get.put(LoginController());
+
+  final AuthController controller = Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +91,7 @@ class LoginScreen extends StatelessWidget {
 
                       style: theme.textTheme.bodyMedium,
                       decoration: InputDecoration(
-                        hintText: 'Email or Phone Number',
+                        hintText: 'Email',
                         hintStyle: theme.textTheme.bodyMedium,
                         prefixIcon: Icon(
                           Icons.email_outlined,
@@ -235,14 +236,26 @@ class LoginScreen extends StatelessWidget {
                           ),
                         ),
 
-                        child: Text(
-                          'Login',
+                        child: Obx(() {
+                          if (controller.isLoading.value == true) {
+                            return const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            );
+                          }
 
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                          return Text(
+                            'Login',
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          );
+                        }),
                       ),
                     ),
 

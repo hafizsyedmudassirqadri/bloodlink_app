@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../core/responsive.dart';
-import '../controllers/signup_controller.dart';
+import '../controllers/auth_controller.dart';
 import '../widgets/theme_toggle.dart';
 import '../widgets/auth_tabs.dart';
 import 'login_screen.dart';
@@ -11,7 +11,7 @@ import 'login_screen.dart';
 class SignupScreen extends StatelessWidget {
   SignupScreen({super.key});
 
-  final SignupController controller = Get.put(SignupController());
+  final AuthController controller = Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +81,7 @@ class SignupScreen extends StatelessWidget {
 
                     // 5. Full Name
                     TextField(
-                      controller: controller.nameController,
+                      controller: controller.signupNameController,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       style: theme.textTheme.bodyMedium,
@@ -97,7 +97,7 @@ class SignupScreen extends StatelessWidget {
 
                     // 6. Email
                     TextField(
-                      controller: controller.emailController,
+                      controller: controller.signupEmailController,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       style: theme.textTheme.bodyMedium,
@@ -114,7 +114,7 @@ class SignupScreen extends StatelessWidget {
                     // 7. Password
                     Obx(
                       () => TextField(
-                        controller: controller.passwordController,
+                        controller: controller.signupPasswordController,
                         obscureText: controller.isPasswordHidden.value,
                         textInputAction: TextInputAction.next,
                         style: theme.textTheme.bodyMedium,
@@ -126,7 +126,7 @@ class SignupScreen extends StatelessWidget {
                               Icons.lock_outline,
                             ).copyWith(
                               suffixIcon: IconButton(
-                                onPressed: controller.togglePassword,
+                                onPressed: controller.togglePasswordVisibility,
 
                                 icon: Icon(
                                   controller.isPasswordHidden.value
@@ -146,7 +146,7 @@ class SignupScreen extends StatelessWidget {
                     // 8. Confirm Password
                     Obx(
                       () => TextField(
-                        controller: controller.confirmPasswordController,
+                        controller: controller.signupConfirmPasswordController,
                         obscureText: controller.isConfirmPasswordHidden.value,
                         textInputAction: TextInputAction.done,
                         style: theme.textTheme.bodyMedium,
@@ -184,7 +184,7 @@ class SignupScreen extends StatelessWidget {
                             height: Responsive.w(context, 24),
 
                             child: Checkbox(
-                              value: controller.rememberMe.value,
+                              value: 	controller.remember.value,
                               onChanged: controller.toggleRememberMe,
                               activeColor: theme.colorScheme.primary,
                               visualDensity: VisualDensity.compact,
@@ -229,10 +229,7 @@ class SignupScreen extends StatelessWidget {
                       height: Responsive.h(context, 44),
 
                       child: ElevatedButton(
-                        onPressed: () {
-                          Get.to(() => RoleSelectionScreen());
-                          controller.signup();
-                        },
+                        onPressed: controller.signup,
 
                         style: ElevatedButton.styleFrom(
                           backgroundColor: theme.colorScheme.primary,
@@ -246,14 +243,26 @@ class SignupScreen extends StatelessWidget {
                           ),
                         ),
 
-                        child: Text(
-                          'Create an account',
+                        child: Obx(() {
+                          if (controller.isLoading.value == true) {
+                            return const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            );
+                          }
 
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                          return Text(
+                            'Create an account',
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          );
+                        }),
                       ),
                     ),
 

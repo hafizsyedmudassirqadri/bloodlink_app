@@ -1,12 +1,24 @@
 import 'package:bloodlink/controllers/navigation_controller.dart';
 import 'package:bloodlink/view/settings_screen.dart';
 import 'package:get/get.dart';
+import 'auth_controller.dart';
+import 'api_controller.dart';
+import '../constants/api_constants.dart';
 
 class HomeController extends GetxController {
-  // figma Temporary Data
-  final String userName = "Ali Khan";
-  final int donations = 3;
-  final int livesHelped = 9;
+  final AuthController authController = Get.find<AuthController>();
+
+  final ApiController apiController = ApiController();
+
+  String get userName {
+    if (authController.user['name'] == null) {
+      return 'User';
+    }
+
+    return authController.user['name'].toString();
+  }
+  RxString donations = '—'.obs;
+  RxString requests = '—'.obs;
 
   // Open another bottom navigation tab
   void changeTab(int index) {

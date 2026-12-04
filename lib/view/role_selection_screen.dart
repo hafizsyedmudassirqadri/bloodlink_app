@@ -1,4 +1,3 @@
-import 'package:bloodlink/view/profile_setup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -127,10 +126,7 @@ class RoleSelectionScreen extends StatelessWidget {
                 height: Responsive.h(context, 44),
 
                 child: ElevatedButton(
-                  onPressed: () {
-                    Get.off(() => ProfileSetupScreen());
-                    controller.continueNext();
-                  },
+                  onPressed: controller.continueNext,
 
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
@@ -144,14 +140,26 @@ class RoleSelectionScreen extends StatelessWidget {
                     ),
                   ),
 
-                  child: Text(
-                    'Continue',
+                  child: Obx(() {
+                    if (controller.isSaving.value == true) {
+                      return const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      );
+                    }
 
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                    return Text(
+                      'Continue',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    );
+                  }),
                 ),
               ),
             ],

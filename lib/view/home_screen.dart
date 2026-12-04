@@ -1,24 +1,28 @@
 import 'package:bloodlink/constants/app_colors.dart';
 import 'package:bloodlink/controllers/home_controller.dart';
+import 'package:bloodlink/controllers/blood_request_feed_controller.dart';
 import 'package:bloodlink/core/responsive.dart';
 import 'package:bloodlink/view/create_blood_request.dart';
 import 'package:bloodlink/view/donation_cycle_screen.dart';
 import 'package:bloodlink/view/my_blood_requests_screen.dart';
+import 'package:bloodlink/view/role_selection_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:bloodlink/controllers/blood_request_feed_controller.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
+
   final HomeController controller = Get.put(HomeController());
+
   final BloodRequestFeedController feedController = Get.put(
     BloodRequestFeedController(),
     permanent: true,
   );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+
     return SafeArea(
       child: SingleChildScrollView(
         child: Padding(
@@ -29,33 +33,38 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Row(
                 children: [
                   CircleAvatar(
                     radius: Responsive.w(context, 24),
-                    backgroundImage: AssetImage(
-                      "assets/profile setup/avatar ali.png",
+                    backgroundImage: const AssetImage(
+                      'assets/profile setup/avatar ali.png',
                     ),
                   ),
+
                   SizedBox(width: Responsive.w(context, 12)),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Good Morning,', style: theme.textTheme.bodyMedium),
 
-                      Text(
-                        controller.userName,
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontSize: Responsive.sp(context, 23),
-                          fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Good Morning,',
+                          style: theme.textTheme.bodyMedium,
                         ),
-                      ),
-                    ],
+                        Text(
+                          controller.userName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontSize: Responsive.sp(context, 23),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
 
-                  //Notification Icon
                   Stack(
                     children: [
                       IconButton(
@@ -66,7 +75,6 @@ class HomeScreen extends StatelessWidget {
                           color: theme.colorScheme.onSurface,
                         ),
                       ),
-
                       Positioned(
                         top: 5,
                         right: 6,
@@ -81,21 +89,25 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  // Settings icon
-                  IconButton(
-                    onPressed: controller.openSettings,
-                    icon: Icon(
-                      Icons.settings_outlined,
-                      size: Responsive.sp(context, 25),
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
                 ],
               ),
+
+              SizedBox(height: Responsive.h(context, 16)),
+
+              // Temporary button: test ke baad hata dena
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () {
+                    Get.to(() => RoleSelectionScreen());
+                  },
+                  child: const Text('Test Role Selection'),
+                ),
+              ),
+
               SizedBox(height: Responsive.h(context, 25)),
 
-              // 2. EMERGENCY BANNER
-              // 2. DYNAMIC BLOOD REQUEST BANNER
+              // 2. Dynamic blood request banner
               Obx(() {
                 final request = feedController.latestRequest;
 
@@ -120,47 +132,39 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Text(
                               request.isEmergency
-                                  ? "Emergency Need!"
-                                  : "Blood Request",
+                                  ? 'Emergency Need!'
+                                  : 'Blood Request',
                               style: theme.textTheme.headlineMedium?.copyWith(
                                 color: Colors.white,
                                 fontSize: Responsive.sp(context, 22),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-
                             SizedBox(height: Responsive.h(context, 6)),
-
                             Text(
-                              "${request.bloodGroup} Blood Required",
+                              '${request.bloodGroup} Blood Required',
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-
                             SizedBox(height: Responsive.h(context, 4)),
-
                             Text(
                               "${request.units} ${request.units == 1 ? 'Unit' : 'Units'} Required",
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: Colors.white,
                               ),
                             ),
-
                             SizedBox(height: Responsive.h(context, 4)),
-
                             Text(
                               request.hospital,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: Colors.white,
                               ),
                             ),
-
                             SizedBox(height: Responsive.h(context, 4)),
-
                             Text(
-                              "Need before: ${request.needBefore.day}/${request.needBefore.month}/${request.needBefore.year}",
+                              'Need before: ${request.needBefore.day}/${request.needBefore.month}/${request.needBefore.year}',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: Colors.white,
                               ),
@@ -168,7 +172,6 @@ class HomeScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-
                       Image.asset(
                         'assets/home screen/siren.png',
                         width: Responsive.w(context, 72),
@@ -182,21 +185,21 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: Responsive.h(context, 18)),
 
-              // 3. MAIN ACTION CARDS
+              // 3. Main action cards
               Row(
                 children: [
                   mainActionCard(
                     context,
-                    "Donate\nBlood",
-                    "assets/home screen/drop.png",
-                    () => controller.comingSoon('Donate Blood'),
+                    'Donate\nBlood',
+                    'assets/home screen/drop.png',
+                        () => controller.comingSoon('Donate Blood'),
                   ),
                   SizedBox(width: Responsive.w(context, 10)),
                   mainActionCard(
                     context,
-                    "Request\nBlood",
-                    "assets/home screen/plus.png",
-                    () {
+                    'Request\nBlood',
+                    'assets/home screen/plus.png',
+                        () {
                       Get.to(() => CreateBloodRequest());
                     },
                   ),
@@ -205,61 +208,55 @@ class HomeScreen extends StatelessWidget {
                     context,
                     'Find\nDonors',
                     'assets/home screen/pin.png',
-                    () => controller.changeTab(1),
+                        () => controller.changeTab(1),
                     highlighted: true,
                   ),
                 ],
               ),
 
               SizedBox(height: Responsive.h(context, 14)),
-              // 4. QUICK ACTIONS
 
+              // 4. Quick actions
               Row(
                 children: [
                   quickActionCard(
                     context,
                     'Nearby\nHospitals',
                     'assets/home screen/hospital.png',
-                    () => controller.comingSoon('Nearby Hospitals'),
+                        () => controller.comingSoon('Nearby Hospitals'),
                   ),
-
                   SizedBox(width: Responsive.w(context, 8)),
-
                   quickActionCard(
                     context,
                     'My\nRequests',
                     'assets/home screen/calendar.png',
-                    () {
+                        () {
                       Get.to(() => MyBloodRequestsScreen());
                       controller.changeTab(2);
                     },
                   ),
-
                   SizedBox(width: Responsive.w(context, 8)),
-
                   quickActionCard(
                     context,
                     'Donation\nCycle',
                     'assets/home screen/clock.png',
-                    () {
+                        () {
                       Get.to(() => DonationCycleScreen());
                     },
                   ),
-
                   SizedBox(width: Responsive.w(context, 8)),
-
                   quickActionCard(
                     context,
                     'More',
                     'assets/home screen/grid.png',
-                    () => controller.comingSoon('More'),
+                        () => controller.comingSoon('More'),
                   ),
                 ],
               ),
 
               SizedBox(height: Responsive.h(context, 25)),
 
-              // 5. YOUR IMPACT HEADING
+              // 5. Your Impact heading
               Text(
                 'Your Impact',
                 style: theme.textTheme.headlineMedium?.copyWith(
@@ -270,24 +267,24 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: Responsive.h(context, 12)),
 
-              // 6. IMPACT CARDS
-              Row(
-                children: [
-                  impactCard(
-                    context,
-                    controller.donations.toString(),
-                    'Donations',
-                  ),
-
-                  SizedBox(width: Responsive.w(context, 12)),
-
-                  impactCard(
-                    context,
-                    controller.livesHelped.toString(),
-                    'Lives Helped',
-                  ),
-                ],
-              ),
+              // 6. Impact cards
+              Obx(() {
+                return Row(
+                  children: [
+                    impactCard(
+                      context,
+                      controller.donations.value,
+                      'Donations',
+                    ),
+                    SizedBox(width: Responsive.w(context, 12)),
+                    impactCard(
+                      context,
+                      controller.requests.value,
+                      'Requests',
+                    ),
+                  ],
+                );
+              }),
 
               SizedBox(height: Responsive.h(context, 20)),
             ],
@@ -297,15 +294,14 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // Main Action Card
-
+  // Main action card
   Widget mainActionCard(
-    BuildContext context,
-    String title,
-    String image,
-    VoidCallback onTap, {
-    bool highlighted = false,
-  }) {
+      BuildContext context,
+      String title,
+      String image,
+      VoidCallback onTap, {
+        bool highlighted = false,
+      }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -316,11 +312,17 @@ class HomeScreen extends StatelessWidget {
           height: Responsive.h(context, 100),
           padding: EdgeInsets.all(Responsive.w(context, 6)),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF47252E) : const Color(0xFFFFE8EC),
-
-            borderRadius: BorderRadius.circular(Responsive.w(context, 13)),
+            color: isDark
+                ? const Color(0xFF47252E)
+                : const Color(0xFFFFE8EC),
+            borderRadius: BorderRadius.circular(
+              Responsive.w(context, 13),
+            ),
             border: highlighted
-                ? Border.all(color: const Color(0xFF0A9FF4), width: 2)
+                ? Border.all(
+              color: const Color(0xFF0A9FF4),
+              width: 2,
+            )
                 : null,
           ),
           child: Column(
@@ -333,7 +335,6 @@ class HomeScreen extends StatelessWidget {
                 fit: BoxFit.contain,
               ),
               SizedBox(height: Responsive.h(context, 8)),
-
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -349,13 +350,13 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // QUICK ACTION CARD
+  // Quick action card
   Widget quickActionCard(
-    BuildContext context,
-    String title,
-    String image,
-    VoidCallback onTap,
-  ) {
+      BuildContext context,
+      String title,
+      String image,
+      VoidCallback onTap,
+      ) {
     final theme = Theme.of(context);
 
     return Expanded(
@@ -363,16 +364,16 @@ class HomeScreen extends StatelessWidget {
         onTap: onTap,
         child: Container(
           height: Responsive.h(context, 83),
-          padding: EdgeInsets.symmetric(horizontal: Responsive.w(context, 3)),
-
+          padding: EdgeInsets.symmetric(
+            horizontal: Responsive.w(context, 3),
+          ),
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
-
-            borderRadius: BorderRadius.circular(Responsive.w(context, 11)),
-
+            borderRadius: BorderRadius.circular(
+              Responsive.w(context, 11),
+            ),
             border: Border.all(color: theme.dividerColor),
           ),
-
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -382,9 +383,7 @@ class HomeScreen extends StatelessWidget {
                 height: Responsive.w(context, 25),
                 fit: BoxFit.contain,
               ),
-
               SizedBox(height: Responsive.h(context, 10)),
-
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -400,21 +399,26 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // IMPACT CARD
-  Widget impactCard(BuildContext context, String number, String title) {
+  // Impact card
+  Widget impactCard(
+      BuildContext context,
+      String number,
+      String title,
+      ) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     return Expanded(
       child: Container(
         height: Responsive.h(context, 73),
-
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF47252E) : const Color(0xFFFFE8EC),
-
-          borderRadius: BorderRadius.circular(Responsive.w(context, 12)),
+          color: isDark
+              ? const Color(0xFF47252E)
+              : const Color(0xFFFFE8EC),
+          borderRadius: BorderRadius.circular(
+            Responsive.w(context, 12),
+          ),
         ),
-
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -426,8 +430,10 @@ class HomeScreen extends StatelessWidget {
                 color: AppColors.primary,
               ),
             ),
-
-            Text(title, style: theme.textTheme.bodySmall),
+            Text(
+              title,
+              style: theme.textTheme.bodySmall,
+            ),
           ],
         ),
       ),
