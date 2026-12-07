@@ -4,6 +4,7 @@ import 'package:bloodlink/view/find_donors_screen.dart';
 import 'package:bloodlink/view/my_profile_screen.dart';
 import 'package:bloodlink/widgets/bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
+import '../controllers/saved_donors_controller.dart';
 
 import 'package:get/get.dart';
 
@@ -14,6 +15,8 @@ class MainNavigationScreen extends StatelessWidget {
   MainNavigationScreen({super.key});
 
   final NavigationController controller = Get.put(NavigationController());
+  final SavedDonorsController savedDonorsController =
+  Get.put(SavedDonorsController());
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

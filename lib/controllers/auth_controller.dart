@@ -16,6 +16,8 @@ import '../view/login_screen.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'dart:typed_data';
+
 class AuthController extends GetxController {
   final ApiController apiController = ApiController();
   final FlutterSecureStorage storage = FlutterSecureStorage();
@@ -39,7 +41,10 @@ class AuthController extends GetxController {
   String refreshToken = '';
   Map<String, dynamic> user = {};
 
+  final Rxn<Uint8List> profileImageBytes = Rxn<Uint8List>();
+
   RxBool isLoading = false.obs;
+  RxBool isLoggingOut = false.obs;
   RxBool isPasswordHidden = true.obs;
   RxBool isConfirmPasswordHidden = true.obs;
   RxBool remember = false.obs;
@@ -100,6 +105,11 @@ class AuthController extends GetxController {
 
         await saveTokens();
 
+        await loadProfileImage();
+
+        passController.clear();
+        isPasswordHidden.value = true;
+
         final prefs = await SharedPreferences.getInstance();
 
         if (remember.value == true) {
@@ -111,7 +121,7 @@ class AuthController extends GetxController {
         Get.snackbar('Login', 'Login successful');
         Get.offAll(() => MainNavigationScreen());
       } else {
-        Get.snackbar('Login failed', 'Login complete nahi hua');
+        Get.snackbar('Login failed', 'Login Unsuccessful');
       }
     } catch (error) {
       Get.snackbar('Login failed', error.toString());
@@ -167,6 +177,12 @@ class AuthController extends GetxController {
 
         await saveTokens();
 
+        signupPasswordController.clear();
+        signupConfirmPasswordController.clear();
+
+        isPasswordHidden.value = true;
+        isConfirmPasswordHidden.value = true;
+
         Get.offAll(() => RoleSelectionScreen());
       } else {
         Get.snackbar('Signup failed', 'The Account could not be opened.');
@@ -192,7 +208,7 @@ class AuthController extends GetxController {
       'refreshToken': refreshToken,
     };
 
-    // Naya code yahan se shuru hai
+
     isRefreshing = true;
 
     try {
@@ -210,7 +226,7 @@ class AuthController extends GetxController {
         await saveTokens();
         return true;
       } else {
-        Get.snackbar('Session', 'Session refresh nahi hua');
+        Get.snackbar('Session', 'Session refresh Unsuccessful');
       }
     } on ApiException catch (error) {
       if (error.statusCode == 401 &&
@@ -232,10 +248,19 @@ class AuthController extends GetxController {
     accessToken = '';
     refreshToken = '';
     user = {};
+    profileImageBytes.value = null;
 
+    emailController.clear();
     passController.clear();
+
+    signupNameController.clear();
+    signupEmailController.clear();
     signupPasswordController.clear();
     signupConfirmPasswordController.clear();
+
+    remember.value = false;
+    isPasswordHidden.value = true;
+    isConfirmPasswordHidden.value = true;
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('user');
@@ -274,7 +299,7 @@ class AuthController extends GetxController {
         return;
       }
 
-      // Expired session par performRefresh login khol chuka hoga.
+
       if (refreshToken.isEmpty) {
         return;
       }
@@ -286,10 +311,73 @@ class AuthController extends GetxController {
   }
 
 
+  Future<void> logout() async {
+    if (isLoggingOut.value == true) {
+      return;
+    }
+
+    Map<String, dynamic> body = {};
+
+    isLoggingOut.value = true;
+
+    try {
+      final response = await apiController.post(
+        ApiConstants.logout,
+        body,
+        accessToken: accessToken,
+      );
+      if (response['success'] == true &&
+          response['data']['loggedOut'] == true) {
+        await clearSession();
+      } else {
+        Get.snackbar('Logout', 'Logout Unsuccessful');
+      }
+    } on ApiException catch (error) {
+if (error.statusCode == 401 &&
+error.code == 'UNAUTHENTICATED') {
+await clearSession();
+} else {
+Get.snackbar('Logout', error.message);
+}
+} catch (error) {
+      Get.snackbar('Logout', error.toString());
+    } finally {
+      isLoggingOut.value = false;
+    }
+  }
+
+  Future<void> loadProfileImage() async {
+    profileImageBytes.value = null;
+
+    if (user['id'] == null) {
+      return;
+    }
+
+    String userId = user['id'].toString();
+    String key = 'profile_image_$userId';
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      String? savedImage = prefs.getString(key);
+
+      if (savedImage == null) {
+        return;
+      }
+
+      List<int> imageList = List<int>.from(jsonDecode(savedImage));
+
+      profileImageBytes.value = Uint8List.fromList(imageList);
+    } catch (error) {
+      debugPrint('Saved profile photo load nahi hui: $error');
+    }
+  }
+
+
   void showSessionRetry() {
     Get.defaultDialog(
-      title: 'Session check nahi hua',
-      middleText: 'Connection check karke dobara try karo.',
+      title: 'Do not check Session',
+      middleText: 'check the Connection and try again.',
       barrierDismissible: false,
       textConfirm: 'Retry',
       onConfirm: () {

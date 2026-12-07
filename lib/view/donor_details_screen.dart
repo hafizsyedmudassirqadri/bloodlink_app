@@ -7,27 +7,66 @@ import 'package:get/get.dart';
 import '../constants/app_colors.dart';
 import '../core/responsive.dart';
 import '../controllers/donor_details_controller.dart';
-import '../controllers/navigation_controller.dart';
+
 
 class DonorDetailsScreen extends StatelessWidget {
-  final Map<String, String> donor;
+  final String donorId;
+  final DonorDetailsController controller;
 
-  DonorDetailsScreen({super.key, required this.donor});
-
-  final DonorDetailsController controller =
-      Get.put(DonorDetailsController());
+  DonorDetailsScreen({
+    super.key,
+    required this.donorId,
+  }) : controller = Get.put(
+    DonorDetailsController(donorId: donorId),
+    tag: donorId,
+  );
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-
-    final name = donor['name'] ?? 'Donor';
-    final group = donor['group'] ?? '—';
-    final distance = donor['km'] ?? '—';
-    final donations = donor['donations'] ?? '—';
-    final isAvailable = donor['status'] == 'Available';
-    final isVerified = donor['verified'] == 'true';
+return Obx(() {
+  if (controller.isLoading.value == true) {
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: const Text('Donor Details'),
+      ),
+      body: const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
+  if (controller.errorMessage.value.isNotEmpty) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Donor Details'),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              controller.errorMessage.value,
+              textAlign: TextAlign.center,
+            ),
+            TextButton(
+              onPressed: () {
+                controller.loadDonorDetails(donorId);
+              },
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+final donor = controller.donorDetails;
+  final name = donor['name']?.toString() ?? 'Donor';
+  final group = donor['bloodGroup']?.toString() ?? '—';
+  final city = donor['city']?.toString() ?? '—';
+  final donations = donor['donationCount']?.toString() ?? '—';
+  final isAvailable = donor['available'] == true;
 
     return Scaffold(
       // Background follows Light / Dark / System theme
@@ -51,11 +90,19 @@ class DonorDetailsScreen extends StatelessWidget {
                         Responsive.w(context, 14),
                       ),
 
-                      child: Image.asset(
-                        donor['portrait']!,
+                      child: Container(
                         width: double.infinity,
                         height: Responsive.h(context, 205),
-                        fit: BoxFit.cover,
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        child: donor['avatarUrl'] == null
+                            ? const Icon(Icons.person, size: 80)
+                            : Image.network(
+                          donor['avatarUrl'],
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Icon(Icons.person, size: 80);
+                          },
+                        ),
                       ),
                     ),
 
@@ -98,27 +145,8 @@ class DonorDetailsScreen extends StatelessWidget {
                 SizedBox(height: Responsive.h(context, 5)),
 
                 // 3. VERIFIED DONOR
-                if (isVerified)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.check,
-                        color: AppColors.success,
-                        size: Responsive.sp(context, 18),
-                      ),
 
-                      SizedBox(width: Responsive.w(context, 4)),
 
-                      Text(
-                        'Verified Donor',
-
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.success,
-                        ),
-                      ),
-                    ],
-                  ),
 
                 SizedBox(height: Responsive.h(context, 12)),
 
@@ -143,7 +171,7 @@ class DonorDetailsScreen extends StatelessWidget {
                   ),
 
                   child: Text(
-                    donor['status'] ?? 'Unknown',
+                    isAvailable ? 'Available' : 'Unavailable',
                     textAlign: TextAlign.center,
 
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -171,8 +199,8 @@ class DonorDetailsScreen extends StatelessWidget {
 
                     infoCard(
                       context,
-                      '$distance km',
-                      'Distance',
+                      city,
+                      'City',
                       isDark,
                     ),
 
@@ -234,7 +262,6 @@ class DonorDetailsScreen extends StatelessWidget {
                         child: OutlinedButton(
                           onPressed: () {
                             controller.openChat(name);
-                            Get.to(() => ChatScreen());
                           },
 
                           style: OutlinedButton.styleFrom(
@@ -272,10 +299,6 @@ class DonorDetailsScreen extends StatelessWidget {
                         child: OutlinedButton(
                           onPressed: () {
                             controller.viewLocation();
-
-                            Get.to(
-                              () => RequestTrackingScreen(),
-                            );
                           },
 
                           style: OutlinedButton.styleFrom(
@@ -315,6 +338,7 @@ class DonorDetailsScreen extends StatelessWidget {
         ),
       ),
     );
+});
   }
 
   // REUSABLE INFORMATION CARD

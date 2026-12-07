@@ -5,10 +5,14 @@ import 'package:bloodlink/view/saved_donors_screen.dart';
 import 'package:bloodlink/view/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../controllers/my_profile_controller.dart';
+import 'profile_setup_screen.dart';
+import '../controllers/home_controller.dart';
 
 class MyProfileScreen extends StatelessWidget {
-  const MyProfileScreen({super.key});
+  MyProfileScreen({super.key});
 
+  final MyProfileController controller = Get.put(MyProfileController());
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -49,43 +53,45 @@ class MyProfileScreen extends StatelessWidget {
                 SizedBox(height: Responsive.h(context, 12)),
 
                 // Profile Avatar
-                CircleAvatar(
-                  radius: Responsive.w(context, 48),
-                  backgroundColor:
-                      theme.colorScheme.surfaceContainerHighest,
-                  child: ClipOval(
-                    child: Image.asset(
-                      "assets/profile_setup/avatar-ali.png",
-                      width: Responsive.w(context, 96),
-                      height: Responsive.w(context, 96),
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Icon(
-                          Icons.person,
-                          size: Responsive.sp(context, 55),
-                          color: theme.colorScheme.onSurfaceVariant,
-                        );
-                      },
-                    ),
-                  ),
-                ),
+                Obx(() {
+                  final imageBytes =
+                      controller.authController.profileImageBytes.value;
+
+                  return CircleAvatar(
+                    radius: Responsive.w(context, 48),
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    backgroundImage:
+                    imageBytes != null ? MemoryImage(imageBytes) : null,
+                    child: imageBytes == null
+                        ? Icon(
+                      Icons.person,
+                      size: Responsive.sp(context, 55),
+                      color: theme.colorScheme.onSurfaceVariant,
+                    )
+                        : null,
+                  );
+                }),
 
                 SizedBox(height: Responsive.h(context, 12)),
 
                 // Profile Name
-                Text(
-                  "Ali Khan",
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSurface,
-                  ),
+                GetBuilder<MyProfileController>(
+                  builder: (controller) {
+                    return Text(
+                      controller.userName,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    );
+                  },
                 ),
 
                 SizedBox(height: Responsive.h(context, 4)),
 
                 // Blood Group and Role
                 Text(
-                  "A+ · Donor & Seeker",
+                  '${controller.bloodGroup} · ${controller.role}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurface,
                   ),
@@ -99,7 +105,7 @@ class MyProfileScreen extends StatelessWidget {
                     Expanded(
                       child: statCard(
                         context: context,
-                        value: "5",
+                        value: controller.donations,
                         label: "Donations",
                       ),
                     ),
@@ -109,32 +115,43 @@ class MyProfileScreen extends StatelessWidget {
                     Expanded(
                       child: statCard(
                         context: context,
-                        value: "3",
+                        value: controller.requests,
                         label: "Requests",
                       ),
                     ),
 
-                    SizedBox(width: Responsive.w(context, 8)),
 
-                    Expanded(
-                      child: statCard(
-                        context: context,
-                        value: "12",
-                        label: "Lives Helped",
-                      ),
-                    ),
+
+
                   ],
                 ),
 
                 SizedBox(height: Responsive.h(context, 26)),
+                Obx(() {
+                  return SwitchListTile(
+                    title: const Text('Available to donate'),
+                    value: controller.isAvailable.value,
+                    onChanged: controller.isSaving.value
+                        ? null
+                        : controller.updateAvailability,
+                  );
+                }),
+
 
                 // Edit Profile
                 profileMenuTile(
                   context: context,
                   icon: Icons.person_outline,
                   title: "Edit Profile",
-                  onTap: () {
-                    // Navigation later
+                  onTap: () async {
+                    final result = await Get.to(
+                          () => ProfileSetupScreen(isEditing: true),
+                    );
+
+                    if (result == true) {
+                      controller.update();
+                      Get.find<HomeController>().userName.value = controller.userName;
+                    }
                   },
                 ),
 
@@ -146,7 +163,7 @@ class MyProfileScreen extends StatelessWidget {
                   icon: Icons.favorite_border,
                   title: "Saved Donors",
                   onTap: () {
-                    Get.to(() => const SavedDonorsScreen());
+                    Get.to(() => SavedDonorsScreen());
                   },
                 ),
 
@@ -207,7 +224,8 @@ class MyProfileScreen extends StatelessWidget {
                   title: "Logout",
                   isLogout: true,
                   onTap: () {
-                    // Logout functionality later
+                    debugPrint('Logout tap hua');
+                    controller.authController.logout();
                   },
                 ),
 

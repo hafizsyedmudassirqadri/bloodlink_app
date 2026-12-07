@@ -2,14 +2,18 @@ import 'package:bloodlink/constants/app_colors.dart';
 import 'package:bloodlink/controllers/find_donors_controller.dart';
 import 'package:bloodlink/controllers/navigation_controller.dart';
 import 'package:bloodlink/core/responsive.dart';
-import 'package:bloodlink/view/donor_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+import 'donor_details_screen.dart';
+import '../controllers/saved_donors_controller.dart';
 
 class FindDonorsScreen extends StatelessWidget {
   FindDonorsScreen({super.key});
 
   final FindDonorsController controller = Get.put(FindDonorsController());
+  final SavedDonorsController savedController =
+  Get.find<SavedDonorsController>();
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +64,11 @@ class FindDonorsScreen extends StatelessWidget {
             // SEARCH BAR
             TextField(
               controller: controller.searchController,
+
+              textInputAction: TextInputAction.search,
+              onSubmitted: (value) {
+                controller.loadDonors();
+              },
 
               onChanged: (value) {
                 controller.searchText.value = value;
@@ -115,7 +124,12 @@ class FindDonorsScreen extends StatelessWidget {
                   Expanded(
                     child: PopupMenuButton<String>(
                       onSelected: (value) {
+                        if (controller.isLoading.value == true) {
+                          return;
+                        }
+
                         controller.selectedBloodGroup.value = value;
+                        controller.loadDonors();
                       },
 
                       itemBuilder: (context) => [
@@ -187,7 +201,7 @@ class FindDonorsScreen extends StatelessWidget {
               () => Row(
                 children: [
                   Text(
-                    "${controller.visibleDonors.length} Donors Found",
+                    "${controller.totalDonors.value} Donors Found",
                     style: theme.textTheme.bodyLarge?.copyWith(
                       fontSize: Responsive.sp(context, 17),
                       fontWeight: FontWeight.bold,
@@ -215,7 +229,30 @@ class FindDonorsScreen extends StatelessWidget {
             // DONORS LIST
             Expanded(
               child: Obx(() {
-                final donors = controller.visibleDonors;
+                if (controller.isLoading.value == true) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+                if (controller.errorMessage.value.isNotEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          controller.errorMessage.value,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        TextButton(
+                          onPressed: controller.loadDonors,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                final donors = controller.apiDonors;
 
                 if (donors.isEmpty) {
                   return Center(
@@ -237,13 +274,18 @@ class FindDonorsScreen extends StatelessWidget {
                   },
 
                   itemBuilder: (context, index) {
+
                     final donor = donors[index];
 
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
 
                       onTap: () {
-                        Get.to(() => DonorDetailsScreen(donor: donor));
+                        Get.to(
+                              () => DonorDetailsScreen(
+                            donorId: donor['id'],
+                          ),
+                        );
                       },
 
                       child: donorCard(context, donor),
@@ -252,6 +294,28 @@ class FindDonorsScreen extends StatelessWidget {
                 );
               }),
             ),
+
+            Obx(() {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton(
+                    onPressed: controller.isLoading.value ||
+                        controller.currentPage <= 1
+                        ? null
+                        : controller.previousPage,
+                    child: const Text('Previous'),
+                  ),
+                  TextButton(
+                    onPressed: controller.isLoading.value ||
+                        controller.currentPage >= controller.totalPages.value
+                        ? null
+                        : controller.nextPage,
+                    child: const Text('Next'),
+                  ),
+                ],
+              );
+            }),
           ],
         ),
       ),
@@ -299,12 +363,18 @@ class FindDonorsScreen extends StatelessWidget {
   }
 
   // REUSABLE DONOR CARD
-  Widget donorCard(BuildContext context, Map<String, String> donor) {
+  Widget donorCard(BuildContext context, Map<String, dynamic> donor) {
     final theme = Theme.of(context);
 
     final name = donor['name']!;
 
-    final isAvailable = donor['status'] == 'Available';
+    final isAvailable = donor['available'] == true;
+    String donorInfo = '${donor['bloodGroup']} · ${donor['city']}';
+
+    if (donor['distanceKm'] != null) {
+      donorInfo =
+      '${donor['bloodGroup']} · ${donor['distanceKm']} km · ${donor['city']}';
+    }
 
     return Container(
       width: double.infinity,
@@ -321,7 +391,23 @@ class FindDonorsScreen extends StatelessWidget {
           // DONOR AVATAR
           CircleAvatar(
             radius: Responsive.w(context, 25),
-            backgroundImage: AssetImage(donor['image']!),
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            child: ClipOval(
+              child: donor['avatarUrl'] == null
+                  ? Icon(
+                Icons.person,
+                color: theme.colorScheme.onSurfaceVariant,
+              )
+                  : Image.network(
+                donor['avatarUrl'],
+                width: Responsive.w(context, 50),
+                height: Responsive.w(context, 50),
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(Icons.person);
+                },
+              ),
+            ),
           ),
 
           SizedBox(width: Responsive.w(context, 14)),
@@ -347,7 +433,7 @@ class FindDonorsScreen extends StatelessWidget {
 
                 // Blood Group, Distance, City
                 Text(
-                  "${donor['group']} · ${donor['km']} km · ${donor['city']}",
+                  donorInfo,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
 
@@ -374,7 +460,7 @@ class FindDonorsScreen extends StatelessWidget {
                     SizedBox(width: Responsive.w(context, 5)),
 
                     Text(
-                      donor['status']!,
+                      isAvailable ? 'Available' : 'Unavailable',
 
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: isAvailable ? AppColors.success : Colors.orange,
@@ -394,7 +480,7 @@ class FindDonorsScreen extends StatelessWidget {
             tooltip: 'Save Donor',
 
             onPressed: () {
-              // Favorite functionality later
+              savedController.saveDonor(donor['id']);
             },
 
             icon: Icon(

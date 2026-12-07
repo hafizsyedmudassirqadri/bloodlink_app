@@ -4,21 +4,49 @@ import 'package:get/get.dart';
 import 'auth_controller.dart';
 import 'api_controller.dart';
 import '../constants/api_constants.dart';
+import 'package:flutter/foundation.dart';
 
 class HomeController extends GetxController {
   final AuthController authController = Get.find<AuthController>();
 
   final ApiController apiController = ApiController();
 
-  String get userName {
-    if (authController.user['name'] == null) {
-      return 'User';
-    }
-
-    return authController.user['name'].toString();
-  }
+  RxString userName = 'User'.obs;
   RxString donations = '—'.obs;
   RxString requests = '—'.obs;
+
+  Future<void> loadProfile() async {
+    try {
+      debugPrint('loadProfile start hua');
+      final response = await apiController.get(
+        ApiConstants.me,
+        authController.accessToken,
+      );
+      if (response['success'] == true) {
+        Map<String, dynamic> data = response['data'];
+        authController.user = data;
+
+        if (data['name'] != null) {
+          userName.value = data['name'].toString();
+        }
+
+        donations.value = data['donationCount'].toString();
+        requests.value = data['requestCount'].toString();
+        debugPrint('Profile success: ${response['success']}');
+        debugPrint('Profile data: ${response['data']}');
+      } else {
+        Get.snackbar('Profile', 'Do not load Profile');
+      }
+    } catch (error) {
+      Get.snackbar('Profile', error.toString());
+    }
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadProfile();
+  }
 
   // Open another bottom navigation tab
   void changeTab(int index) {

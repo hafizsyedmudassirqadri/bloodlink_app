@@ -5,7 +5,6 @@ import 'package:bloodlink/core/responsive.dart';
 import 'package:bloodlink/view/create_blood_request.dart';
 import 'package:bloodlink/view/donation_cycle_screen.dart';
 import 'package:bloodlink/view/my_blood_requests_screen.dart';
-import 'package:bloodlink/view/role_selection_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -35,12 +34,24 @@ class HomeScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: Responsive.w(context, 24),
-                    backgroundImage: const AssetImage(
-                      'assets/profile setup/avatar ali.png',
-                    ),
-                  ),
+                  Obx(() {
+                    final imageBytes =
+                        controller.authController.profileImageBytes.value;
+                    debugPrint('Home photo bytes: ${imageBytes?.length}');
+                    return CircleAvatar(
+                      radius: Responsive.w(context, 24),
+                      backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                      backgroundImage:
+                      imageBytes != null ? MemoryImage(imageBytes) : null,
+                      child: imageBytes == null
+                          ? Icon(
+                        Icons.person,
+                        size: Responsive.w(context, 28),
+                        color: theme.colorScheme.onSurfaceVariant,
+                      )
+                          : null,
+                    );
+                  }),
 
                   SizedBox(width: Responsive.w(context, 12)),
 
@@ -52,15 +63,17 @@ class HomeScreen extends StatelessWidget {
                           'Good Morning,',
                           style: theme.textTheme.bodyMedium,
                         ),
-                        Text(
-                          controller.userName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontSize: Responsive.sp(context, 23),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        Obx(() {
+                          return Text(
+                            controller.userName.value,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.headlineMedium?.copyWith(
+                              fontSize: Responsive.sp(context, 23),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          );
+                        }),
                       ],
                     ),
                   ),
@@ -94,16 +107,7 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: Responsive.h(context, 16)),
 
-              // Temporary button: test ke baad hata dena
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Get.to(() => RoleSelectionScreen());
-                  },
-                  child: const Text('Test Role Selection'),
-                ),
-              ),
+
 
               SizedBox(height: Responsive.h(context, 25)),
 
@@ -318,12 +322,12 @@ class HomeScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(
               Responsive.w(context, 13),
             ),
-            border: highlighted
-                ? Border.all(
-              color: const Color(0xFF0A9FF4),
-              width: 2,
-            )
-                : null,
+            // border: highlighted
+            //     ? Border.all(
+            //   color: const Color(0xFF0A9FF4),
+            //   width: 2,
+            // )
+            //     : null,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

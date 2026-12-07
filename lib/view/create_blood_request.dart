@@ -300,6 +300,32 @@ class CreateBloodRequest extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(
+                      "City",
+                      style: theme.textTheme.titleSmall,
+                    ),
+
+                    SizedBox(height: Responsive.h(context, 8)),
+
+                    TextField(
+                      controller: controller.cityController,
+                      textCapitalization: TextCapitalization.words,
+                      maxLength: 120,
+                      style: theme.textTheme.bodyMedium,
+                      decoration: InputDecoration(
+                        hintText: "Enter city name",
+                        prefixIcon: const Icon(Icons.location_city),
+                        filled: true,
+                        fillColor: theme.colorScheme.surface,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            Responsive.w(context, 12),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: Responsive.h(context, 20)),
                     Text("Need Before", style: theme.textTheme.titleSmall),
 
                     SizedBox(height: Responsive.h(context, 8)),
@@ -511,28 +537,40 @@ class CreateBloodRequest extends StatelessWidget {
                 child: SizedBox(
                   width: double.infinity,
                   height: Responsive.h(context, 52),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      controller.createRequest();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          Responsive.w(context, 12),
+                  child: Obx(() {
+                    return ElevatedButton(
+                      onPressed: controller.isSubmitting.value
+                          ? null
+                          : controller.createRequest,
+
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            Responsive.w(context, 12),
+                          ),
                         ),
                       ),
-                    ),
-                    child: Text(
-                      "Create Blood Request",
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+
+                      child: controller.isSubmitting.value
+                          ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      )
+                          : Text(
+                        "Create Blood Request",
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  }),
                 ),
               ),
 

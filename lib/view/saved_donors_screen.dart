@@ -3,9 +3,13 @@ import 'package:bloodlink/constants/app_colors.dart';
 import 'package:bloodlink/core/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../controllers/saved_donors_controller.dart';
 
 class SavedDonorsScreen extends StatelessWidget {
-  const SavedDonorsScreen({super.key});
+  SavedDonorsScreen({super.key});
+
+  final SavedDonorsController controller =
+  Get.find<SavedDonorsController>();
 
   @override
   Widget build(BuildContext context) {
@@ -36,64 +40,63 @@ class SavedDonorsScreen extends StatelessWidget {
         ),
       ),
 
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: Responsive.w(context, 22),
-            ),
-            child: Column(
-              children: [
-                SizedBox(height: Responsive.h(context, 25)),
+body: SafeArea(
+child: Obx(() {
+if (controller.isLoading.value == true) {
+return const Center(
+child: CircularProgressIndicator(),
+);
+}
 
-                // Hassan Raza
-                savedDonorCard(
-                  context: context,
-                  name: "Hassan Raza",
-                  bloodGroup: "A+",
-                  distance: "1.2 km",
-                  status: "Available",
-                  image: "assets/find donor/avatar-hassan.png",
-                ),
-
-                Divider(
-                  color: theme.dividerColor,
-                  height: 1,
-                ),
-
-                // Ayesha Malik
-                savedDonorCard(
-                  context: context,
-                  name: "Ayesha Malik",
-                  bloodGroup: "O+",
-                  distance: "2.6 km",
-                  status: "Available",
-                  image: "assets/find donor/avatar-ayesha.png",
-                ),
-
-                Divider(
-                  color: theme.dividerColor,
-                  height: 1,
-                ),
-
-                // Usman Ali
-                savedDonorCard(
-                  context: context,
-                  name: "Usman Ali",
-                  bloodGroup: "B+",
-                  distance: "3.1 km",
-                  status: "Available",
-                  image: "assets/find donor/avatar-usman.png",
-                ),
-
-                Divider(
-                  color: theme.dividerColor,
-                  height: 1,
-                ),
-              ],
-            ),
-          ),
+if (controller.errorMessage.value.isNotEmpty) {
+  return Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          controller.errorMessage.value,
+          textAlign: TextAlign.center,
         ),
+        TextButton(
+          onPressed: controller.loadSavedDonors,
+          child: const Text('Retry'),
+        ),
+      ],
+    ),
+  );
+}
+
+if (controller.savedDonors.isEmpty) {
+  return const Center(
+    child: Text('No saved donors yet'),
+  );
+}
+return ListView.separated(
+  padding: EdgeInsets.symmetric(
+    horizontal: Responsive.w(context, 22),
+  ),
+  itemCount: controller.savedDonors.length,
+  separatorBuilder: (context, index) {
+    return Divider(color: theme.dividerColor, height: 1);
+  },
+  itemBuilder: (context, index) {
+    final record = controller.savedDonors[index];
+    Map<String, dynamic> donor = record['donor'];
+
+    return savedDonorCard(
+      context: context,
+      donorId: record['donorId'],
+      name: donor['name'] ?? 'Donor',
+      bloodGroup: donor['bloodGroup'] ?? '—',
+      city: donor['city'] ?? '—',
+      status: donor['available'] == true
+          ? 'Available'
+          : 'Unavailable',
+      image: donor['avatarUrl'],
+    );
+  },
+);
+}),
       ),
     );
   }
@@ -101,11 +104,12 @@ class SavedDonorsScreen extends StatelessWidget {
   // Reusable Saved Donor Card
   Widget savedDonorCard({
     required BuildContext context,
+    required String donorId,
     required String name,
     required String bloodGroup,
-    required String distance,
+    required String city,
     required String status,
-    required String image,
+    String? image,
   }) {
     final theme = Theme.of(context);
 
@@ -122,9 +126,20 @@ class SavedDonorsScreen extends StatelessWidget {
           // Donor Avatar
           CircleAvatar(
             radius: Responsive.w(context, 25),
-            backgroundColor:
-                theme.colorScheme.surfaceContainerHighest,
-            backgroundImage: AssetImage(image),
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            child: ClipOval(
+              child: image == null
+                  ? const Icon(Icons.person)
+                  : Image.network(
+                image,
+                width: Responsive.w(context, 50),
+                height: Responsive.w(context, 50),
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(Icons.person);
+                },
+              ),
+            ),
           ),
 
           SizedBox(width: Responsive.w(context, 14)),
@@ -149,7 +164,7 @@ class SavedDonorsScreen extends StatelessWidget {
 
                 // Blood Group and Distance
                 Text(
-                  "$bloodGroup · $distance",
+                  "$bloodGroup · $city",
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -174,16 +189,21 @@ class SavedDonorsScreen extends StatelessWidget {
           SizedBox(width: Responsive.w(context, 10)),
 
           // Saved Heart Icon
-          IconButton(
-            onPressed: () {
-              // Unsave functionality later
-            },
-            icon: Icon(
-              Icons.favorite_border,
-              color: AppColors.primary,
-              size: Responsive.sp(context, 26),
-            ),
-          ),
+          Obx(() {
+            return IconButton(
+              tooltip: 'Remove saved donor',
+              onPressed: controller.isSaving.value
+                  ? null
+                  : () {
+                controller.removeDonor(donorId);
+              },
+              icon: Icon(
+                Icons.favorite,
+                color: AppColors.primary,
+                size: Responsive.sp(context, 26),
+              ),
+            );
+          }),
         ],
       ),
     );

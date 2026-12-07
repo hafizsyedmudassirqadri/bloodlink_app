@@ -6,4 +6,17 @@ class ApiConstants {
   static const String signup = '/auth/signup';
   static const String refresh = '/auth/refresh';
   static const String me = '/me';
+  static const String logout = '/auth/logout';
+  static const String donors = '/donors';
+  static String donorDetails(String donorId) {
+    return '$donors/$donorId';
+  }
+
+  static const String savedDonors = '/saved-donors';
+
+  static String removeSavedDonor(String donorId) {
+    return '$savedDonors/$donorId';
+  }
+
+  static const String requests = '/requests';
 }

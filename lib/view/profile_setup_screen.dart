@@ -1,6 +1,6 @@
 import 'package:bloodlink/constants/app_colors.dart';
 import 'package:bloodlink/core/responsive.dart';
-import 'package:bloodlink/view/blood_group_screen.dart';
+
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,10 +8,14 @@ import 'package:image_picker/image_picker.dart';
 
 import '../controllers/profile_setup_controller.dart';
 
-class ProfileSetupScreen extends StatelessWidget {
-  ProfileSetupScreen({super.key});
 
-  final ProfileSetupController controller = Get.put(ProfileSetupController());
+class ProfileSetupScreen extends StatelessWidget {
+  ProfileSetupScreen({super.key, bool isEditing = false})
+      : controller = Get.put(
+    ProfileSetupController(isEditing: isEditing),
+  );
+
+  final ProfileSetupController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +40,7 @@ class ProfileSetupScreen extends StatelessWidget {
           
                 // 1. Heading
                 Text(
-                  "Set Up Your Profile",
+                  controller.isEditing ? 'Edit Profile' : 'Set Up Your Profile',
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontSize: Responsive.sp(context, 24),
                     fontWeight: FontWeight.bold,
@@ -339,15 +343,27 @@ class ProfileSetupScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-          
-                    child: Text(
-                      'Continue',
-          
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+
+                    child: Obx(() {
+                      if (controller.isSaving.value == true) {
+                        return const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        );
+                      }
+
+                      return Text(
+                        controller.isEditing ? 'Save Changes' : 'Continue',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      );
+                    }),
                   ),
                 ),
           

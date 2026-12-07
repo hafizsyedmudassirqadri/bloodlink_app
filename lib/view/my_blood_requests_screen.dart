@@ -2,9 +2,13 @@ import 'package:bloodlink/constants/app_colors.dart';
 import 'package:bloodlink/core/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../controllers/my_blood_requests_controller.dart';
 
 class MyBloodRequestsScreen extends StatelessWidget {
-  const MyBloodRequestsScreen({super.key});
+  MyBloodRequestsScreen({super.key});
+
+  final MyBloodRequestsController controller =
+  Get.put(MyBloodRequestsController());
 
   @override
   Widget build(BuildContext context) {
@@ -62,52 +66,111 @@ class MyBloodRequestsScreen extends StatelessWidget {
                 SizedBox(height: Responsive.h(context, 38)),
 
                 // Active and Completed Tabs
-                Row(
-                  children: [
-                    Expanded(
-                      child: requestTab(
-                        context: context,
-                        title: "Active (1)",
-                        isSelected: true,
+                Obx(() {
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            controller.changeStatus('open');
+                          },
+                          child: requestTab(
+                            context: context,
+                            title: 'Open',
+                            isSelected: controller.selectedStatus.value == 'open',
+                          ),
+                        ),
                       ),
-                    ),
 
-                    SizedBox(width: Responsive.w(context, 10)),
+                      SizedBox(width: Responsive.w(context, 8)),
 
-                    Expanded(
-                      child: requestTab(
-                        context: context,
-                        title: "Completed (2)",
-                        isSelected: false,
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            controller.changeStatus('fulfilled');
+                          },
+                          child: requestTab(
+                            context: context,
+                            title: 'Completed',
+                            isSelected:
+                            controller.selectedStatus.value == 'fulfilled',
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+
+                      SizedBox(width: Responsive.w(context, 8)),
+
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            controller.changeStatus('cancelled');
+                          },
+                          child: requestTab(
+                            context: context,
+                            title: 'Cancelled',
+                            isSelected:
+                            controller.selectedStatus.value == 'cancelled',
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
 
                 SizedBox(height: Responsive.h(context, 34)),
 
-                // Active Blood Request Card
-                requestCard(
-                  context: context,
-                  bloodGroup: "O-",
-                  units: "2 Units",
-                  hospital: "Mayo Hospital",
-                  status: "In Progress",
-                  isCompleted: false,
-                ),
+                Obx(() {
+                  if (controller.isLoading.value == true) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
 
-                SizedBox(height: Responsive.h(context, 28)),
+                  if (controller.errorMessage.value.isNotEmpty) {
+                    return Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            controller.errorMessage.value,
+                            textAlign: TextAlign.center,
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              controller.loadRequests();
+                            },
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
 
-                // Completed Blood Request Card
-                requestCard(
-                  context: context,
-                  bloodGroup: "A+",
-                  units: "1 Unit",
-                  hospital: "Services Hospital",
-                  status: "Completed · 12 Nov 2026",
-                  isCompleted: true,
-                ),
+                  if (controller.requests.isEmpty) {
+                    return const Center(
+                      child: Text('No requests found'),
+                    );
+                  }
 
+                  return Column(
+                    children: [
+                      for (final request in controller.requests)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            bottom: Responsive.h(context, 20),
+                          ),
+                          child: requestCard(
+                            context: context,
+                            bloodGroup: request.bloodGroup,
+                            units: '${request.units} '
+                                '${request.units == 1 ? 'Unit' : 'Units'}',
+                            hospital: request.hospital,
+                            status: request.status,
+                            isCompleted: request.status == 'fulfilled',
+                          ),
+                        ),
+                    ],
+                  );
+                }),
                 SizedBox(height: Responsive.h(context, 24)),
               ],
             ),

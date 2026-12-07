@@ -1,9 +1,16 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
-import 'package:bloodlink/models/blood_request_model.dart';
-import 'package:bloodlink/controllers/blood_request_feed_controller.dart';
+import 'api_controller.dart';
+import 'auth_controller.dart';
+import '../constants/api_constants.dart';
 
 class CreateBloodRequestController extends GetxController {
+  final ApiController apiController = ApiController();
+
+  final AuthController authController = Get.find<AuthController>();
+
+  final RxBool isSubmitting = false.obs;
+
   final RxBool isEmergency = true.obs;
 
   void selectRequestType(bool value) {
@@ -40,7 +47,7 @@ class CreateBloodRequestController extends GetxController {
   // Hospital Location
 
   final TextEditingController hospitalController = TextEditingController();
-
+  final TextEditingController cityController = TextEditingController();
   // Need Before - Date & Time
 
   final Rxn<DateTime> selectedDate = Rxn<DateTime>();
@@ -97,27 +104,32 @@ class CreateBloodRequestController extends GetxController {
  
 
   // Create Blood Request
- void createRequest() {
-  // 1. Collect Form Data
-  final hospital = hospitalController.text.trim();
-  final patientDetails = patientDetailsController.text.trim();
-  final contact = contactController.text.trim();
+  Future<void> createRequest() async {
+    if (isSubmitting.value == true) {
+      return;
+    }
+   // 1. Collect Form Data
+   final hospital = hospitalController.text.trim();
+   final city = cityController.text.trim();
+   final patientDetails = patientDetailsController.text.trim();
+   final contact = contactController.text.trim();
 
-  final date = selectedDate.value;
-  final time = selectedTime.value;
+   final date = selectedDate.value;
+   final time = selectedTime.value;
 
-  // 2. Validate Required Fields
-  if (hospital.isEmpty ||
-      patientDetails.isEmpty ||
-      contact.isEmpty ||
-      date == null ||
-      time == null) {
-    Get.snackbar(
-      "Missing Information",
-      "Please fill all required fields.",
-    );
-    return;
-  }
+// 2. Validate Required Fields
+   if (hospital.isEmpty ||
+       city.isEmpty ||
+       patientDetails.isEmpty ||
+       contact.isEmpty ||
+       date == null ||
+       time == null) {
+     Get.snackbar(
+       "Missing Information",
+       "Please fill all required fields.",
+     );
+     return;
+   }
 
   // 3. Combine Date & Time
   final needBefore = DateTime(
@@ -138,34 +150,53 @@ class CreateBloodRequestController extends GetxController {
   }
 
   // 5. Create Blood Request Model
-  final request = BloodRequestModel(
-    bloodGroup: selectedBloodGroup.value,
-    units: selectedUnits.value,
-    hospital: hospital,
-    isEmergency: isEmergency.value,
-    needBefore: needBefore,
-    patientDetails: patientDetails,
-    contact: contact,
-    createdAt: DateTime.now(),
-  );
+   Map<String, dynamic> body = {
+     'bloodGroup': selectedBloodGroup.value,
+     'units': selectedUnits.value,
+     'hospital': hospital,
+     'city': city,
+     'isEmergency': isEmergency.value,
+     'needBefore': needBefore.toUtc().toIso8601String(),
+     'patientDetails': patientDetails,
+     'contact': contact,
+   };
 
-  // 6. Add Request to Shared GetX Controller
-  final feedController = Get.find<BloodRequestFeedController>();
+   isSubmitting.value = true;
 
-  feedController.addRequest(request);
+   try {
+     final response = await apiController.post(
+       ApiConstants.requests,
+       body,
+       accessToken: authController.accessToken,
+     );
 
-  // 7. Return to Home Screen
-  Get.back();
+     if (response['success'] == true) {
+       Get.back(result: true);
 
-  Get.snackbar(
-    "Request Added",
-    "Your blood request has been added locally.",
-  );
+       Get.snackbar(
+         'Blood Request',
+         'Your blood request has been created.',
+       );
+     } else {
+       Get.snackbar(
+         'Blood Request',
+         'Request create nahi hui.',
+       );
+     }
+   } catch (error) {
+     Get.snackbar(
+       'Blood Request',
+       error.toString(),
+     );
+   } finally {
+     isSubmitting.value = false;
+   }
 }
 
   @override
   void onClose() {
     hospitalController.dispose();
+    cityController.dispose();
     patientDetailsController.dispose();
     contactController.dispose();
     super.onClose();

@@ -1,8 +1,26 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'api_controller.dart';
+import 'auth_controller.dart';
+import '../constants/api_constants.dart';
 
 class FindDonorsController extends GetxController {
+
+  final ApiController apiController = ApiController();
+
+  final AuthController authController = Get.find<AuthController>();
+
+
+  final RxList<Map<String, dynamic>> apiDonors =
+      <Map<String, dynamic>>[].obs;
+
+  RxBool isLoading = false.obs;
+  RxString errorMessage = ''.obs;
+  int currentPage = 1;
+
+  RxInt totalPages = 1.obs;
+  RxInt totalDonors = 0.obs;
 
   // Search TextField Controller
   final TextEditingController searchController =
@@ -22,6 +40,99 @@ class FindDonorsController extends GetxController {
 
   // Favorite Donors (For Future Functionality)
   final RxList<String> favorites = <String>[].obs;
+
+  Future<void> loadDonors({int page = 1}) async {
+    if (isLoading.value == true) {
+      return;
+    }
+    isLoading.value = true;
+    errorMessage.value = '';
+
+    try {
+      debugPrint('loadDonors start hua');
+      Map<String, String> query = {};
+
+      if (selectedBloodGroup.value != 'All') {
+        query['bloodGroup'] = selectedBloodGroup.value;
+      }
+      if (availableOnly.value == true) {
+        query['available'] = 'true';
+      }
+
+      String search = searchController.text.trim();
+
+      if (search.isNotEmpty) {
+        query['search'] = search;
+      }
+      final response = await apiController.get(
+        ApiConstants.donors,
+        authController.accessToken,
+        queryParameters: query,
+      );
+      debugPrint('Donors success: ${response['success']}');
+      debugPrint('Donors data: ${response['data']}');
+      if (response['success'] == true) {
+        List<Map<String, dynamic>> data =
+        List<Map<String, dynamic>>.from(response['data']);
+
+        apiDonors.assignAll(data);
+        Map<String, dynamic> pagination = response['pagination'];
+
+        currentPage = pagination['page'];
+        totalPages.value = pagination['totalPages'];
+        totalDonors.value = pagination['total'];
+      } else {
+        errorMessage.value = 'Do not loaded Donors';
+      }
+    } catch (error) {
+      debugPrint('Donors error: $error');
+      errorMessage.value = error.toString();
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> nextPage() async {
+    if (isLoading.value == true) {
+      return;
+    }
+
+    if (currentPage >= totalPages.value) {
+      return;
+    }
+
+    await loadDonors(page: currentPage + 1);
+  }
+
+
+  Future<void> previousPage() async {
+    if (isLoading.value == true) {
+      return;
+    }
+
+    if (currentPage <= 1) {
+      return;
+    }
+
+    await loadDonors(page: currentPage - 1);
+  }
+
+  void resetFilters() {
+    if (isLoading.value == true) {
+      return;
+    }
+
+    searchController.clear();
+    searchText.value = '';
+    selectedBloodGroup.value = 'All';
+    nearbyOnly.value = false;
+    availableOnly.value = false;
+
+    loadDonors();
+  }
+
+
+
 
   // Sample Donors Data
   final List<Map<String, String>> donors = [
@@ -108,6 +219,9 @@ class FindDonorsController extends GetxController {
     }).toList();
   }
 
+
+
+
   // Toggle Distance Filter
   void toggleDistance() {
     nearbyOnly.value = !nearbyOnly.value;
@@ -115,7 +229,12 @@ class FindDonorsController extends GetxController {
 
   // Toggle Availability Filter
   void toggleAvailability() {
+    if (isLoading.value == true) {
+      return;
+    }
+
     availableOnly.value = !availableOnly.value;
+    loadDonors();
   }
 
   // Favorite Functionality (For Future)
@@ -127,14 +246,12 @@ class FindDonorsController extends GetxController {
     }
   }
 
-  // Reset Filters
-  void resetFilters() {
-    searchController.clear();
 
-    searchText.value = '';
-    selectedBloodGroup.value = 'All';
-    nearbyOnly.value = false;
-    availableOnly.value = false;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadDonors();
   }
 
   // Dispose Controller

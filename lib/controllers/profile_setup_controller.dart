@@ -60,12 +60,19 @@ import '../constants/api_constants.dart';
 import '../view/blood_group_screen.dart';
 
 class ProfileSetupController extends GetxController {
+  final bool isEditing;
+
+  ProfileSetupController({this.isEditing = false});
+
   final ImagePicker picker = ImagePicker();
 
   final RxnString selectedImagePath = RxnString();
   final Rxn<Uint8List> selectedImageBytes = Rxn<Uint8List>();
 
-  static const String profileImageKey = 'profile_image';
+  String get profileImageKey {
+    String userId = authController.user['id'].toString();
+    return 'profile_image_$userId';
+  }
 
   final AuthController authController = Get.find<AuthController>();
 
@@ -109,6 +116,7 @@ class ProfileSetupController extends GetxController {
 
       // Step 5: Update GetX variables
       selectedImageBytes.value = bytes;
+      authController.profileImageBytes.value = bytes;
       selectedImagePath.value = image.path;
     } catch (e) {
       debugPrint('Image picker error: $e');
@@ -133,6 +141,7 @@ class ProfileSetupController extends GetxController {
 
       // Step 4: Convert List<int> into Uint8List
       selectedImageBytes.value = Uint8List.fromList(imageList);
+      authController.profileImageBytes.value = selectedImageBytes.value;
     } catch (e) {
       debugPrint('Load saved image error: $e');
     }
@@ -172,8 +181,13 @@ class ProfileSetupController extends GetxController {
         authController.user['dateOfBirth'] = dateOfBirth;
         authController.user['gender'] = gender;
         authController.user['city'] = city;
+        if (isEditing == true) {
+          Get.back(result: true);
+        } else {
+          Get.off(() => BloodGroupScreen());
+        }
+
         Get.snackbar('Profile', 'Profile saved successfully');
-        Get.off(() => BloodGroupScreen());
       } else {
         Get.snackbar('Profile', 'Profile did not save');
       }
@@ -224,6 +238,16 @@ class ProfileSetupController extends GetxController {
 
     if (authController.user['city'] != null) {
       cityController.text = authController.user['city'].toString();
+    }
+
+    if (authController.user['dateOfBirth'] != null) {
+      dateOfBirthController.text =
+          authController.user['dateOfBirth'].toString();
+    }
+
+    if (authController.user['gender'] != null) {
+      genderController.text =
+          authController.user['gender'].toString();
     }
 
     loadSavedImage();
