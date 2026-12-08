@@ -2,14 +2,111 @@ import 'package:bloodlink/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:bloodlink/core/responsive.dart';
+import '../controllers/blood_request_details_controller.dart';
 
 class BloodRequestDetailsScreen extends StatelessWidget {
-  const BloodRequestDetailsScreen({super.key});
+  final String requestId;
+  late final BloodRequestDetailsController controller;
+
+  BloodRequestDetailsScreen({
+    super.key,
+    required this.requestId,
+  }) {
+    controller = Get.put(
+      BloodRequestDetailsController(requestId: requestId),
+      tag: requestId,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
+final theme = Theme.of(context);
+
+return Obx(() {
+if (controller.isLoading.value == true) {
+return Scaffold(
+appBar: AppBar(
+title: const Text('Blood Request'),
+),
+body: const Center(
+child: CircularProgressIndicator(),
+),
+);
+}
+
+if (controller.errorMessage.value.isNotEmpty) {
+return Scaffold(
+appBar: AppBar(
+title: const Text('Blood Request'),
+),
+body: Center(
+child: Padding(
+padding: const EdgeInsets.all(22),
+child: Column(
+mainAxisSize: MainAxisSize.min,
+children: [
+Text(
+controller.errorMessage.value,
+textAlign: TextAlign.center,
+),
+TextButton(
+onPressed: controller.loadRequestDetails,
+child: const Text('Retry'),
+),
+],
+),
+),
+),
+);
+}
+
+if (controller.requestDetails.isEmpty) {
+  return Scaffold(
+    appBar: AppBar(
+      title: const Text('Blood Request'),
+    ),
+    body: const Center(
+      child: Text('Request details not available'),
+    ),
+  );
+}
+
+// Data available hai, ab values nikalo.
+  final request = controller.requestDetails;
+
+  final bloodGroup = request['bloodGroup']?.toString() ?? '—';
+  final hospital = request['hospital']?.toString() ?? '—';
+  final city = request['city']?.toString() ?? '—';
+  final units = request['units'];
+  final isEmergency = request['isEmergency'] == true;
+
+  String unitsText = '—';
+
+  if (units != null) {
+    unitsText = '$units ${units == 1 ? 'Unit' : 'Units'}';
+  }
+
+  final requestType = isEmergency ? 'Emergency' : 'Normal';
+
+  String deadlineText = 'Not available';
+
+  final deadline = DateTime.tryParse(
+    request['needBefore']?.toString() ?? '',
+  );
+
+  if (deadline != null) {
+    final localDate = deadline.toLocal();
+
+    final dateText =
+    MaterialLocalizations.of(context).formatMediumDate(localDate);
+
+    final timeText = TimeOfDay.fromDateTime(localDate).format(context);
+
+    deadlineText = '$dateText · $timeText';
+  }
+
+
+return Scaffold(
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
@@ -64,7 +161,7 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              "O- Blood Needed",
+                        '$bloodGroup Blood Needed',
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
@@ -73,7 +170,7 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                             SizedBox(height: Responsive.h(context, 4)),
 
                             Text(
-                              "Emergency · 2 Units",
+                              '$requestType · $unitsText',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w600,
@@ -95,8 +192,10 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                     // Requester Avatar
                     CircleAvatar(
                       radius: Responsive.w(context, 26),
-                      backgroundImage: const AssetImage(
-                        "assets/chat/avatar-usman.png",
+                      backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                      child: Icon(
+                        Icons.person,
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
 
@@ -116,7 +215,7 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                         SizedBox(height: Responsive.h(context, 4)),
 
                         Text(
-                          "Usman Ahmed",
+                          'Name not available',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurface,
                           ),
@@ -154,7 +253,7 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                           SizedBox(height: Responsive.h(context, 4)),
 
                           Text(
-                            "Mayo Hospital, Lahore",
+                            hospital,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -188,7 +287,7 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Distance from You",
+                            'City',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -197,7 +296,7 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                           SizedBox(height: Responsive.h(context, 4)),
 
                           Text(
-                            "2.4 km",
+                            city,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -240,7 +339,7 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                           SizedBox(height: Responsive.h(context, 4)),
 
                           Text(
-                            "Today, 10:00 PM",
+                            deadlineText,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -283,7 +382,7 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                           SizedBox(height: Responsive.h(context, 4)),
 
                           Text(
-                            "2 Units",
+                            unitsText,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -342,37 +441,125 @@ class BloodRequestDetailsScreen extends StatelessWidget {
                 SizedBox(height: Responsive.h(context, 12)),
 
                 // Offer to Donate Button
-                SizedBox(
-                  width: double.infinity,
-                  height: Responsive.h(context, 52),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Donation logic baad mein
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          Responsive.w(context, 12),
+                Obx(() {
+                  if (controller.isResponseLoading.value == true) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
+
+                  if (controller.responseError.value.isNotEmpty) {
+                    return Column(
+                      children: [
+                        Text(
+                          controller.responseError.value,
+                          textAlign: TextAlign.center,
+                        ),
+                        TextButton(
+                          onPressed: controller.loadMyResponse,
+                          child: const Text('Retry offer status'),
+                        ),
+                      ],
+                    );
+                  }
+
+                  final hasResponse = controller.myResponse.isNotEmpty;
+
+                  String buttonText = 'Offer to Donate';
+
+                  if (hasResponse) {
+                    final status = controller.myResponse['status'];
+
+                    if (status == 'pending') {
+                      buttonText = 'Offer sent — Pending';
+                    } else if (status == 'accepted') {
+                      buttonText = 'Offer Accepted';
+                    } else if (status == 'donated') {
+                      buttonText = 'Donation Confirmed';
+                    } else if (status == 'rejected') {
+                      buttonText = 'Offer Rejected';
+                    } else if (status == 'withdrawn') {
+                      buttonText = 'Offer Withdrawn';
+                    } else {
+                      buttonText = 'Offer Closed';
+                    }
+                  }
+
+                  final request = controller.requestDetails;
+
+                  final isOwner =
+                      request['ownerId'] == controller.authController.user['id'];
+
+                  final isOpen = request['status'] == 'open';
+
+                  final deadline = DateTime.tryParse(
+                    request['needBefore']?.toString() ?? '',
+                  );
+
+                  bool deadlineValid = false;
+
+                  if (deadline != null) {
+                    deadlineValid = deadline.isAfter(DateTime.now());
+                  }
+
+                  if (isOwner) {
+                    buttonText = 'Your Request';
+                  } else if (!hasResponse) {
+                    if (!isOpen) {
+                      buttonText = 'Request Closed';
+                    } else if (deadline == null) {
+                      buttonText = 'Deadline unavailable';
+                    } else if (!deadlineValid) {
+                      buttonText = 'Request Expired';
+                    }
+                  }
+
+                  final canOffer =
+                      controller.hasLoadedResponse.value &&
+                          !hasResponse &&
+                          !controller.isResponding.value &&
+                          !isOwner &&
+                          isOpen &&
+                          deadlineValid;
+
+                  return SizedBox(
+                    width: double.infinity,
+                    height: Responsive.h(context, 52),
+                    child: ElevatedButton(
+                      onPressed: canOffer ? controller.offerToDonate : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            Responsive.w(context, 12),
+                          ),
+                        ),
+                      ),
+                      child: controller.isResponding.value
+                          ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      )
+                          : Text(
+                        buttonText,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    child: Text(
-                      "Offer to Donate",
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
+                  );
+                }),
               ],
             ),
           ),
         ),
       ),
     );
+});
   }
 }

@@ -2,6 +2,8 @@
 import 'package:bloodlink/view/login_screen.dart';
 import 'package:get/get.dart';
 
+import '../view/auth_screen.dart';
+
 
 class OnboardingController extends GetxController {
 
@@ -35,7 +37,7 @@ void nextPage() {
   if (currentPage.value < 2) {
     currentPage.value++;
   } else {
-    Get.off(() =>  LoginScreen());
+    Get.offAll(() => const AuthScreen());
   }
 }
 

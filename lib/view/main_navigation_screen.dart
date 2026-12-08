@@ -9,6 +9,7 @@ import '../controllers/saved_donors_controller.dart';
 import 'package:get/get.dart';
 
 import 'home_screen.dart';
+import '../controllers/blood_request_feed_controller.dart';
 
 
 class MainNavigationScreen extends StatelessWidget {
@@ -17,6 +18,9 @@ class MainNavigationScreen extends StatelessWidget {
   final NavigationController controller = Get.put(NavigationController());
   final SavedDonorsController savedDonorsController =
   Get.put(SavedDonorsController());
+  final BloodRequestFeedController feedController =
+  Get.put(BloodRequestFeedController());
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

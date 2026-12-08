@@ -19,4 +19,11 @@ class ApiConstants {
   }
 
   static const String requests = '/requests';
+  static String requestResponses(String requestId) {
+    return '$requests/$requestId/responses';
+  }
+
+  static String requestDetails(String requestId) {
+    return '$requests/$requestId';
+  }
 }

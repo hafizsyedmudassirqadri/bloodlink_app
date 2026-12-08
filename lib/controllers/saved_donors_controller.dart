@@ -95,6 +95,17 @@ class SavedDonorsController extends GetxController {
       isSaving.value = false;
     }
   }
+
+  bool isDonorSaved(String donorId) {
+    for (final record in savedDonors) {
+      if (record['donorId'] == donorId) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   @override
   void onInit() {
     super.onInit();

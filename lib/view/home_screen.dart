@@ -13,10 +13,8 @@ class HomeScreen extends StatelessWidget {
 
   final HomeController controller = Get.put(HomeController());
 
-  final BloodRequestFeedController feedController = Get.put(
-    BloodRequestFeedController(),
-    permanent: true,
-  );
+  final BloodRequestFeedController feedController =
+  Get.find<BloodRequestFeedController>();
 
   @override
   Widget build(BuildContext context) {

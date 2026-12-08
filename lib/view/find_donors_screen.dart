@@ -476,19 +476,32 @@ class FindDonorsScreen extends StatelessWidget {
           SizedBox(width: Responsive.w(context, 8)),
 
           // FAVORITE / SAVE ICON BUTTON
-          IconButton(
-            tooltip: 'Save Donor',
+          Obx(() {
+            final String donorId = donor['id'];
+            final bool isSaved = savedController.isDonorSaved(donorId);
 
-            onPressed: () {
-              savedController.saveDonor(donor['id']);
-            },
+            final bool isBusy =
+                savedController.isSaving.value ||
+                    savedController.isLoading.value;
 
-            icon: Icon(
-              Icons.favorite_border,
-              color: AppColors.primary,
-              size: Responsive.sp(context, 27),
-            ),
-          ),
+            return IconButton(
+              tooltip: isSaved ? 'Remove saved donor' : 'Save donor',
+              onPressed: isBusy
+                  ? null
+                  : () {
+                if (isSaved) {
+                  savedController.removeDonor(donorId);
+                } else {
+                  savedController.saveDonor(donorId);
+                }
+              },
+              icon: Icon(
+                isSaved ? Icons.favorite : Icons.favorite_border,
+                color: AppColors.primary,
+                size: Responsive.sp(context, 27),
+              ),
+            );
+          }),
         ],
       ),
     );

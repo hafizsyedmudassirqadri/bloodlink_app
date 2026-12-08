@@ -12,7 +12,7 @@ import 'dart:convert';
 import '../view/main_navigation_screen.dart';
 
 import '../core/api_exception.dart';
-import '../view/login_screen.dart';
+import '../view/auth_screen.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -267,7 +267,7 @@ class AuthController extends GetxController {
 
     await storage.delete(key: 'authTokens');
 
-    Get.offAll(() => LoginScreen());
+    Get.offAll(() => const AuthScreen());
   } // clearSession khatam
 
 
@@ -278,7 +278,7 @@ class AuthController extends GetxController {
       );
 
       if (savedTokens == null) {
-        Get.offAll(() => LoginScreen());
+        Get.offAll(() => const AuthScreen());
         return;
       }
 

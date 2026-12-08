@@ -63,7 +63,7 @@ class DonationCycleScreen extends StatelessWidget {
 
                             children: [
                               CircularProgressIndicator(
-                                value: 0.38,
+                                // value: 0.38,
                                 backgroundColor: theme.colorScheme.onSurface
                                     .withValues(alpha: 0.12),
                                 strokeWidth: Responsive.w(context, 20),

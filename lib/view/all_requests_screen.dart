@@ -3,9 +3,13 @@ import 'package:bloodlink/core/responsive.dart';
 import 'package:bloodlink/view/blood_request_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../controllers/blood_request_feed_controller.dart';
 
 class AllRequestsScreen extends StatelessWidget {
-  const AllRequestsScreen({super.key});
+  AllRequestsScreen({super.key});
+
+  final BloodRequestFeedController controller =
+  Get.find<BloodRequestFeedController>();
 
   @override
   Widget build(BuildContext context) {
@@ -30,15 +34,7 @@ class AllRequestsScreen extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: Responsive.w(context, 48),
-                      child: IconButton(
-                        onPressed: () {
-                          Get.back();
-                        },
-                        icon: Icon(
-                          Icons.arrow_back,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
+
                     ),
 
                     Expanded(
@@ -137,57 +133,82 @@ class AllRequestsScreen extends StatelessWidget {
 
                 SizedBox(height: Responsive.h(context, 22)),
 
-                // Request Card 1
-                GestureDetector(
-                  onTap: () {
-                    Get.to(() => BloodRequestDetailsScreen());
-                  },
-                  child: requestCard(
-                    context: context,
-                    bloodGroup: "O-",
-                    name: "Usman Ahmed",
-                    hospital: "Mayo Hospital, Lahore",
-                    units: "2 Units",
-                    distance: "2.4 km away",
-                    time: "2 min ago",
-                  ),
-                ),
+                Obx(() {
+                  if (controller.isLoading.value == true) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
 
-                SizedBox(height: Responsive.h(context, 16)),
+                  if (controller.errorMessage.value.isNotEmpty) {
+                    return Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            controller.errorMessage.value,
+                            textAlign: TextAlign.center,
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              controller.loadRequests();
+                            },
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
 
-                // Request Card 2
-                GestureDetector(
-                  onTap: () {
-                    Get.to(() => BloodRequestDetailsScreen());
-                  },
-                  child: requestCard(
-                    context: context,
-                    bloodGroup: "A+",
-                    name: "Ayesha Khan",
-                    hospital: "Services Hospital, Lahore",
-                    units: "1 Unit",
-                    distance: "3.1 km away",
-                    time: "15 min ago",
-                  ),
-                ),
+                  if (controller.requests.isEmpty) {
+                    return Center(
+                      child: Column(
+                        children: [
+                          const Text('No active requests found'),
+                          TextButton(
+                            onPressed: () {
+                              controller.loadRequests();
+                            },
+                            child: const Text('Refresh'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
 
-                SizedBox(height: Responsive.h(context, 16)),
-
-                // Request Card 3
-                GestureDetector(
-                  onTap: () {
-                    Get.to(() => BloodRequestDetailsScreen());
-                  },
-                  child: requestCard(
-                    context: context,
-                    bloodGroup: "B+",
-                    name: "Hassan Ali",
-                    hospital: "Jinnah Hospital, Lahore",
-                    units: "3 Units",
-                    distance: "4.5 km away",
-                    time: "32 min ago",
-                  ),
-                ),
+                  return Column(
+                    children: [
+                      for (final request in controller.requests)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            bottom: Responsive.h(context, 16),
+                          ),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              Get.to(
+                                    () => BloodRequestDetailsScreen(
+                                  requestId: request.id,
+                                ),
+                              );
+                            },
+                            child: requestCard(
+                              context: context,
+                              bloodGroup: request.bloodGroup,
+                              name: 'Requester',
+                              hospital: '${request.hospital}, ${request.city}',
+                              units: '${request.units} '
+                                  '${request.units == 1 ? 'Unit' : 'Units'}',
+                              distance: 'Distance unavailable',
+                              time: MaterialLocalizations.of(context).formatShortDate(
+                                request.createdAt.toLocal(),
+                              ),
+                              isEmergency: request.isEmergency,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                }),
 
                 SizedBox(height: Responsive.h(context, 24)),
               ],
@@ -239,6 +260,7 @@ class AllRequestsScreen extends StatelessWidget {
     required String units,
     required String distance,
     required String time,
+    required bool isEmergency,
   }) {
     final theme = Theme.of(context);
 
@@ -287,7 +309,7 @@ class AllRequestsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(Responsive.w(context, 9)),
                 ),
                 child: Text(
-                  "Emergency",
+                  isEmergency ? 'Emergency' : 'Normal',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
